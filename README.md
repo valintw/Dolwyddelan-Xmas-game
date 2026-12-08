@@ -15,7 +15,7 @@ Open `index.html` in a browser. Everything (art, music, sound effects) is in tha
 ## What's in it
 
 - Eras: Christmas Eve today, the village that never was, the 1870s (Gethin Jones and the Old Fish Inn), opening day at the station in 1879, the 1930s (Socket No. 1), and Boxing Day.
-- Scenes: the square and Y Gwydyr, the school and Ali's kitchen, St Gwyddelan's inside and out, the war memorial garden, the station, the meadow, the viaduct works and the Old Fish Inn.
+- Scenes: the square and Y Gwydyr, the school and Ali's kitchen, St Gwyddelan's inside and out, the war memorial garden, the station, the meadow, the castle, the viaduct works and the Old Fish Inn.
 - Mini-games: the crocodile game, the steampunk pike comeback duel, and the dash for the rail replacement bus.
 - Music generated live per location and era, sound effects, and silent-film title cards in the Victorian scenes.
 

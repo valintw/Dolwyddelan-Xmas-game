@@ -1647,6 +1647,52 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rrect(g, 96, 160, 10, 8, 1, '#e8bb3c', 0.4); rect(g, 95, 159, 12, 1.6, '#c99a2a', 0.3); ellipse(g, 101, 158.8, 5, 0.8, '#f5f8ff');
     barrel(80, 158, false);
   }
+  function castleEra() { return state.act === 2 ? 'none' : state.act === 3 ? '1870' : 'today'; }
+  function castleScene() {
+    var era = castleEra();
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    g.fillStyle = vgrad(g, 90, 150, '#2c3a52', '#1e2a3e'); g.fillRect(0, 96, W, 54);
+    g.beginPath(); g.moveTo(150, 150); g.quadraticCurveTo(160, 108, 196, 92); g.lineTo(256, 88); g.quadraticCurveTo(292, 100, 306, 150); g.closePath(); fs(g, vgrad(g, 88, 150, '#5a5a66', '#3a3a46'), 0.5);
+    var rs = rng(505);
+    for (var r = 0; r < 14; r++) { var rx = 168 + rs() * 128, ry = 104 + rs() * 40; poly(g, [[rx, ry], [rx + 8, ry + 2], [rx + 6, ry + 7], [rx - 2, ry + 6]]); fs(g, rs() < 0.5 ? '#6a6a76' : '#4a4a56', 0.3); ellipse(g, rx + 3, ry, 3.6, 0.8, '#eef3fc'); }
+    for (var tr = 0; tr < 18; tr++) { var tx = 150 + rs() * 170, ty = 112 + rs() * 36; ellipse(g, tx, ty, 6 + rs() * 4, 8 + rs() * 4, rs() < 0.5 ? '#1c2e2a' : '#22382e', 0.3); ellipse(g, tx, ty - 7, 4, 1.2, '#eef3fc'); }
+    rect(g, 178, 84, 6, 14, '#6e6a72', 0.4); rect(g, 280, 88, 8, 12, '#6e6a72', 0.4); for (var cw = 0; cw < 3; cw++) rect(g, 178 + cw * 2.2, 82, 1.4, 2, '#6e6a72');
+    var kx = 206, kb = 92, kw = 52, kh = 50, st = rng(77);
+    rect(g, kx, kb - kh, kw, kh, '#7a7680', 0.6);
+    g.save(); g.beginPath(); g.rect(kx, kb - kh, kw, kh); g.clip();
+    for (var i = 0; i < 70; i++) rrect(g, kx + st() * kw, kb - kh + st() * kh, 6, 3, 1, st() < 0.5 ? '#6a6670' : '#8a8690');
+    g.restore();
+    rect(g, kx + kw - 12, kb - kh - 12, 12, 12, '#7a7680', 0.55);
+    for (var m = 0; m < 6; m++) rect(g, kx + 1 + m * 7, kb - kh - 4, 4.4, 4, '#7a7680', 0.4);
+    for (var m2 = 0; m2 < 2; m2++) rect(g, kx + kw - 11 + m2 * 6.4, kb - kh - 16, 4, 4, '#7a7680', 0.4);
+    ellipse(g, kx + 20, kb - kh - 0.4, 20, 1, '#f2f5ff'); ellipse(g, kx + kw - 6, kb - kh - 12.4, 6, 0.8, '#f2f5ff');
+    [[kx + 10, kb - 36], [kx + 30, kb - 38], [kx + 46, kb - 54], [kx + 20, kb - 20], [kx + 40, kb - 22]].forEach(function (w) { rrect(g, w[0], w[1], 2.4, 7, 1.2, '#1a1d2e'); });
+    if (era === '1870') { glow(g, kx + 31, kb - 34, 8, '255,200,110', 0.3); }
+    g.strokeStyle = '#b8b2a6'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(232, 94); g.quadraticCurveTo(206, 120, 228, 136); g.quadraticCurveTo(250, 150, 236, 166); g.stroke();
+    g.fillStyle = vgrad(g, 140, 180, '#dfe7f6', '#f1f5fd'); g.fillRect(0, 146, W, 34);
+    for (var gs = 0; gs < 30; gs++) { var gx = rs() * W, gy = 150 + rs() * 28; g.strokeStyle = '#7a8a6a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx - 0.8, gy - 2); g.moveTo(gx, gy); g.lineTo(gx + 0.8, gy - 2.2); g.stroke(); }
+    var fx = 24, fb = 146;
+    rect(g, fx, fb - 26, 70, 26, '#7a7468', 0.5);
+    var st2 = rng(88); g.save(); g.beginPath(); g.rect(fx, fb - 26, 70, 26); g.clip(); for (var j = 0; j < 50; j++) rrect(g, fx + st2() * 70, fb - 26 + st2() * 26, 5, 2.6, 0.8, st2() < 0.5 ? '#6a6458' : '#8a8478'); g.restore();
+    poly(g, [[fx - 4, fb - 25], [fx + 74, fb - 25], [fx + 66, fb - 40], [fx + 4, fb - 40]]); fs(g, '#3a4058', 0.5); snowCap(fx + 3, fx + 67, fb - 41, fb - 37.5, 91);
+    for (var d = 0; d < 3; d++) { var dx = fx + 14 + d * 21; poly(g, [[dx - 6, fb - 26], [dx + 6, fb - 26], [dx + 6, fb - 33], [dx, fb - 39], [dx - 6, fb - 33]]); fs(g, '#7a7468', 0.4); g.beginPath(); g.moveTo(dx - 7.4, fb - 32); g.lineTo(dx, fb - 39.6); g.lineTo(dx + 7.4, fb - 32); g.lineWidth = 0.8; g.strokeStyle = '#f5f8ff'; g.stroke(); win(dx - 3, fb - 33, 6, 5, d !== 1); }
+    chimney(fx + 2, fb - 52, 6, 12); chimney(fx + 62, fb - 52, 6, 12);
+    win(fx + 6, fb - 18, 8, 8, true); win(fx + 56, fb - 18, 8, 8, era !== 'none'); door(fx + 31, fb - 18, 8, 18, '#3a4a3a');
+    stoneWall(0, 150, 140, 8, '#4a4752', 23); rect(g, 0, 149, 140, 1.4, '#f5f8ff');
+    if (era === 'today') { rect(g, 268, 150, 1.4, 12, '#3a3a40'); rect(g, 280, 150, 1.4, 12, '#3a3a40'); rect(g, 264, 136, 22, 14, '#2f4a3a', 0.4); rect(g, 266, 138, 18, 10, '#f4f2ea'); g.fillStyle = '#1c1733'; g.font = '700 2.4px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('CASTELL', 275, 142); g.fillText('DOLWYDDELAN', 275, 145); g.font = '500 1.8px Inter, sans-serif'; g.fillText('c. 1210-1240', 275, 147.4); }
+  }
+  function castleFolk(t) {
+    var era = castleEra(), R = !reduce;
+    sheep(110, 162); sheep(150, 168);
+    if (era === 'today') person(250, 170, { coat: '#3a5a3a', hat: 'cap', hatCol: '#2a3a2a', scarf: '#c9a24a', beard: '#8a8a90', armUp: R && Math.floor(t / 2000) % 3 === 0, glove: '#f1cfb0' });
+    if (era === '1870') {
+      person(256, 170, { coat: '#4a3a3a', hat: 'top', hatCol: '#1f1f26', beard: '#7a6a5a' });
+      rect(g, 266, 148, 12, 9, '#f4ecd8', 0.3); g.strokeStyle = '#5a4030'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(268, 170); g.lineTo(272, 157); g.lineTo(276, 170); g.stroke();
+      rect(g, 268.4, 150.4, 7, 4, '#8a8a92'); rect(g, 270, 149, 4, 3, '#6a6a72');
+      if (R) { var bx = 262 + Math.sin(t * 0.01) * 1.4; rect(g, bx, 152, 0.5, 4, '#5a4030'); }
+    }
+  }
   /* ---------- Gethin's cutscene ---------- */
   function innOutside() {
     sky();
@@ -1897,6 +1943,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'station') return ['station', 'folk'];
     if (sc === 'school' || sc === 'kitchen') return ['school', 'glock'];
     if (sc === 'memorial') return ['church', 'harpsolo'];
+    if (sc === 'castle') return ['meadow', a === 3 ? 'silent' : 'pastoral'];
     return [a === 3 ? 'viaduct' : 'square', 'musicbox'];
   }
   function updateMusic() {
@@ -2310,6 +2357,23 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         BYE('Never mind.')
       ] } };
     },
+    castleKeeper: function () {
+      return { start: { intro: [['Keyholder', 'Noswaith dda! Closed for winter, I am afraid. Just checking the dragon has not been in.']], opts: [
+        { t: 'Was Llywelyn the Great really born here?', once: true, say: [['Keyholder', 'Absolutely.'], ['Keyholder', 'Well. Probably. In the old tower on the mound down the road, more likely, before this one was built.'], ['Keyholder', 'We do not talk about the mound. The mound knows what it did.']] },
+        { t: 'Did Disney really film here?', once: true, say: [['Keyholder', 'Dragonslayer, 1980. Knights, a princess and a dragon on our battlements.'], ['Keyholder', 'The dragon never paid for parking.']] },
+        { t: 'Is the castle haunted?', once: true, say: [['Keyholder', 'Only by tourists in August.'], ['Keyholder', 'And once, somebody in a red bobble hat who claimed to be from the 1870s. Looked a lot like you, actually.'], ['You', '…Must have been the cider.']] },
+        { t: 'Can I go up to the top?', once: true, say: [['Keyholder', 'In the snow, in the dark, on Christmas Eve?'], ['Keyholder', 'You can. I am not carrying you down.']] },
+        BYE('Nadolig Llawen!')
+      ] } };
+    },
+    castleArtist: function () {
+      return { start: { intro: [['Artist', 'Pray do not stand in my light. I am capturing the Sublime.']], opts: [
+        { t: 'What are you painting?', say: [['Artist', 'The ruin! The crag! The melancholy of ages!'], ['You', 'It is a bit dark for painting.'], ['Artist', 'Melancholy is best done in the dark.']] },
+        { t: 'Will people come to see this castle?', once: true, say: [['Artist', 'When the railway comes? In their thousands. With sandwiches.'], ['Artist', 'I shall sell them prints. Very reasonably.']] },
+        { t: 'Have you met Gethin Jones?', once: true, say: [['Artist', 'The bridge man? He asked me to paint his viaduct.'], ['Artist', 'I said I would, when it was finished. He did not find that funny.']] },
+        BYE('Good luck with the Sublime.')
+      ] } };
+    },
     aliSchool: function () {
       var s = state;
       return { start: { intro: [['Ali', s.reel ? 'Bring that reel back by the summer fair!' : 'Forty-two puddings. Thirty dinners tomorrow… oh no, it\u2019s Christmas. Habit.']], opts: [
@@ -2384,6 +2448,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     station1879: { label: 'Dolwyddelan station · 1879', outdoor: true, look: 'past', draw: station1879 },
     churchIn: { label: "Inside St Gwyddelan's", outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: function () { churchInterior(); churchFolk(); } },
     memorial: { label: 'The war memorial garden', outdoor: true, look: '', draw: memorialScene },
+    castle: { label: 'Castell Dolwyddelan · the castle', outdoor: true, look: function () { return state.act === 3 ? 'past' : ''; }, draw: castleScene },
     school: { label: 'Ysgol Dolwyddelan · the school', outdoor: true, look: '', draw: schoolOutside },
     kitchen: { label: "The school kitchen · Ali's domain", outdoor: false, look: '', draw: function () { schoolKitchen(); kitchenFolk(); } },
     station: { label: 'Gorsaf Dolwyddelan · today', outdoor: true, look: '', draw: function () { stationToday(); stationFolk(); } },
@@ -2761,6 +2826,20 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(144, 60, 98, 80, 'The Gwydyr Hotel', function () { say([['', 'The Gwydyr Hotel, with its name in big letters on the roof. Very modern.']]); }));
       L.push(spot(296, 30, 16, 120, 'Telegraph pole', function () { say([['', 'A brand-new telegraph pole. The wires hum. The whole village seems quietly thrilled.']]); }));
     }
+    else if (s.scene === 'castle') {
+      var ke = castleEra();
+      L.push(exitSpot(4, 164, '← Back to the valley', function () { setScene('valleymap'); }));
+      L.push(spot(200, 26, 64, 68, 'The keep', function () { say(ke === '1870' ? [['', 'The keep, roofless and romantic. Ivy, crows and a great deal of draught.'], ['', 'Someone has lit a lantern in one of the slit windows. Probably the artist, for atmosphere.']] : [['', 'The square stone keep of Castell Dolwyddelan, high on its crag, with one corner taller than the rest.'], ['', ke === 'none' ? 'Even with no village below, it stands guard over the valley. It has been doing that for eight hundred years.' : 'Built by Llywelyn the Great around 1210 to 1240, guarding the pass through the mountains.']]); }));
+      L.push(spot(20, 104, 80, 44, 'The farmhouse', function () { say([['', 'The stone farmhouse below the castle, with its gabled dormer windows.'], ['', ke === 'none' ? 'One window lit. Somebody is still farming up here, railway or no railway.' : 'Smoke from the chimney, sheep in the field. It looks like it has always been here. It nearly has.']]); }));
+      L.push(spot(204, 96, 50, 70, 'The path up', function () { say([['', 'A steep path winds up through the rocks to the keep.'], ['You', 'In the snow? In these shoes? Another time.']]); }));
+      L.push(spot(174, 78, 120, 20, 'Curtain wall', function () { say([['', 'Fragments of the old curtain wall poke out between the trees, like teeth.']]); }));
+      L.push(spot(98, 152, 72, 22, 'Sheep', function () { sfx('baa'); say([['', 'Castle sheep. They have a much better view than the village sheep, and they know it.']]); }));
+      if (ke === 'today') {
+        L.push(spot(262, 134, 26, 28, 'Cadw sign', function () { say([['', 'CASTELL DOLWYDDELAN, c. 1210 to 1240. A Welsh castle, built by a Welsh prince. The sign says so in two languages, and quite firmly.']]); }));
+        L.push(spot(240, 138, 22, 34, 'Castle keyholder', function () { convo('castleKeeper'); }));
+      }
+      if (ke === '1870') L.push(spot(244, 138, 36, 34, 'Victorian artist', function () { convo('castleArtist'); }));
+    }
     else if (s.scene === 'churchIn') {
       var ce = churchEra();
       L.push(exitSpot(4, 164, '← Outside', function () { setScene('church'); }));
@@ -2853,7 +2932,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }, !(s.act === 3 && s.engineRide) && s.act !== 5));
     }
     else if (s.scene === 'valleymap') {
-      L.push(pinSpot(30, 128, 'The castle', function () { say([['', 'Dolwyddelan Castle on its rock. A story for another day.']]); }));
+      L.push(pinSpot(30, 128, 'The castle', function () { if (s.act === 4) return; setScene('castle'); }));
       L.push(pinSpot(96, 118, 'Dolwyddelan', function () { setScene(s.act === 3 ? 'square1870' : 'square'); }));
       L.push(pinSpot(186, 92, 'Pont-y-pant', function () { say([['', s.act === 3 ? 'A few farms. No station yet.' : 'Pont-y-pant. The Jon Rs could tell you its timetable from memory.']]); }));
       L.push(pinSpot(236, 62, 'Viaduct & Old Fish Inn', function () {
@@ -3127,6 +3206,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     church: { y0: 168, y1: 178, x0: 10, x1: 310, start: [160, 174] },
     inn: { y0: 162, y1: 176, x0: 10, x1: 310, start: [40, 170] },
     viaduct: { y0: 164, y1: 178, x0: 10, x1: 310, start: [70, 172] },
+    castle: { y0: 160, y1: 178, x0: 10, x1: 310, start: [200, 172] },
     square1930: { y0: 158, y1: 176, x0: 8, x1: 312, start: [180, 168] },
     square1870: { y0: 146, y1: 176, x0: 8, x1: 312, start: [150, 166] },
     station1879: { y0: 126, y1: 138, x0: 20, x1: 300, start: [150, 134] },
@@ -3262,6 +3342,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'innOutside' && cut) drawCut(performance.now());
     if (sc === 'pub') { var svw = g; g = ctx; drawWill(t); g = svw; }
     if (sc === 'square') { var svq = g; g = ctx; drawUrien(t); g = svq; }
+    if (sc === 'castle') { var svc2 = g; g = ctx; castleFolk(t); g = svc2; }
     if (sc === 'inn') { pikeClockwork(t); var svi = g; g = ctx; drawInnLife(t); g = svi; }
     if (sc === 'station') { var svs = g; g = ctx; drawJons(t); g = svs; }
     if (sc === 'churchIn') { var svc = g; g = ctx; updateVicar(performance.now()); drawChurchLife(t); g = svc; }
