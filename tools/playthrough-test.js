@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + process.cwd() + '/dolwyddelan-demo-2.html');
+  await p.goto('file://' + process.cwd() + '/index.html');
   const cv = p.locator('canvas'); await p.waitForTimeout(300); await p.fill('#crawlName', 'Megan'); await p.click('#crawlSkip');
   const box = await cv.boundingBox();
   const W = async (ms) => p.waitForTimeout(ms);
