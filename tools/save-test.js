@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1000, height: 1150 } });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  const url = 'file://' + process.cwd() + '/index.html';
+  const url = 'file://' + process.cwd() + '/../index.html';
   await p.goto(url); await p.waitForTimeout(300);
   console.log('first visit continue hidden:', await p.locator('#crawlCont').isHidden());
   await p.fill('#crawlName', 'Megan'); await p.click('#crawlGo'); await p.waitForTimeout(3000);
