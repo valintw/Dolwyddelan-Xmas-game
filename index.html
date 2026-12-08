@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dolwyddelan Christmas Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,6 +135,46 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 @keyframes crawlUp { to { top: -140%; } }
 .crawl-skip { position: absolute; right: 10px; bottom: 10px; z-index: 5; font-size: 13px; padding: 4px 12px; background: rgba(0,0,0,0.6); color: #cfc8a0; border-color: #555; }
 @media (prefers-reduced-motion: reduce) { .crawl-view { transform: none; height: 100%; -webkit-mask-image: none; mask-image: none; overflow: auto; } .crawl-text.go, .crawl-text { animation: none; top: 0; position: relative; font-size: 16px; } .crawl-title.go, .crawl-far.go, .crawl-pro.go { animation: none; opacity: 0; } }
+
+/* Phone layout. The controls live in a bottom sheet and the scene fills the screen. */
+.sheet { display: contents; }
+.grab, .rotate { display: none; }
+.rotate:not([hidden]) { display: grid; position: fixed; inset: 0; z-index: 90; background: var(--bg); place-items: center; text-align: center; padding: 24px; font-family: var(--font-display); font-size: 20px; }
+.rot-phone { width: 46px; height: 78px; margin: 0 auto 18px; border: 4px solid var(--accent); border-radius: 9px; animation: rotPhone 2.4s ease-in-out infinite; }
+@keyframes rotPhone { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@media (orientation: landscape) and (max-height: 540px) {
+  body { margin: 0; overflow: hidden; }
+  .wrap { display: block; padding: 0; max-width: none; }
+  header { display: none; }
+  .stage { position: fixed; inset: 0; border: 0; border-radius: 0; display: grid; justify-items: center; align-items: start; }
+  canvas { width: min(100vw, calc((100dvh - 26px) * 16 / 9)); }
+  .scene-name { left: max(10px, env(safe-area-inset-left, 0px)); }
+  .crawl { position: fixed; z-index: 60; }
+  .sheet { box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; position: fixed; z-index: 30; left: 50%; bottom: 0; width: min(760px, 100vw);
+    max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px max(10px, env(safe-area-inset-bottom, 0px));
+    background: rgba(23, 29, 61, 0.94); border: 2px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
+    transform: translate(-50%, calc(100% - var(--peek, 26px))); transition: transform 0.25s ease; box-shadow: 0 -6px 24px rgba(0,0,0,0.4); }
+.wrap:has(.crawl:not([hidden])) .sheet, .wrap:has(.overlay:not([hidden])) .sheet { display: none; }
+  .sheet.drag { transition: none; }
+  .sheet.open { transform: translate(-50%, 0); }
+  .grab { display: grid; place-items: center; position: sticky; top: 0; height: 24px; margin: 0 -12px; cursor: grab; touch-action: none; background: rgba(23, 29, 61, 0.98); z-index: 1; }
+  .grab span { width: 44px; height: 5px; border-radius: 3px; background: var(--muted); }
+  .sheet .dialogue { order: -1; min-height: 0; padding: 8px 12px 10px; background: transparent; border: 0; border-radius: 0; gap: 4px; }
+  .sheet .dialogue.empty { display: none; }
+  .sheet .dialogue.final .more::after { content: 'Tap to close'; }
+  .sheet .goal { align-self: flex-start; }
+  .sheet .grab { order: -2; }
+  .sheet .line { font-size: 15px; }
+  .sheet .dialogue { max-height: 62dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .sheet .choices { gap: 4px; }
+  .sheet .choices button, .sheet .choices .linkbtn { padding: 4px 12px; font-size: 14px; }
+  .sheet .speaker { font-size: 14px; }
+  .sheet .goal { font-size: 14px; padding: 4px 12px; }
+  .sheet .status { min-height: 0; font-size: 13px; }
+  .sheet .note { display: none; }
+  .overlay { overflow-y: auto; place-items: start center; }
+  .mg { margin: auto 0; }
+}
 @media (prefers-reduced-motion: reduce) { .jaw .gear, .jaw .piston, .jaw .steam, .jaw .needle, .jaw .lever { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .veil, canvas, .jaw .upper { transition: none; } .jaw.tense .upper { animation: none; } }
 </style>
@@ -168,6 +210,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     <div class="overlay" id="overlay" hidden><div class="mg" id="mg"></div></div>
   </div>
 
+  <div class="sheet" id="sheet">
+  <div class="grab" id="grab" role="button" tabindex="0" aria-label="Show or hide the controls"><span></span></div>
   <div class="goal" id="goal"><b>Goal:</b> light the Christmas tree</div>
   <div class="status" id="status">Tap things in the picture to look, talk or pick them up.</div>
 
@@ -188,6 +232,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     <button id="restartBtn">Start again</button>
   </div>
   <p class="note">Second draft of the working demo. The art, names and dialogue are drafts; the Welsh version comes later. Tap an item in your inventory to use it on something in the picture, or to drink it.</p>
+  </div>
+  <div class="rotate" id="rotate" hidden><div><div class="rot-phone"></div><p>Turn your phone sideways to play.</p><button id="rotateAnyway">Play upright anyway</button></div></div>
 </div>
 
 <script>
@@ -2077,7 +2123,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
           if (o.after) { o.after(); return; }
           if (o.end) return;
           var fresh = TREES[name](), nk = o.next || node.id || 'start', nn = fresh[nk]; nn.id = nk;
-          convoOpts(name, fresh, nn);
+          // Entering a different branch plays its opening lines first (not when going back to the start).
+          if (nk !== node.id && nk !== 'start' && nn.intro && nn.intro.length) say(nn.intro, function () { convoOpts(name, TREES[name](), Object.assign(nn, { id: nk })); });
+          else convoOpts(name, fresh, nn);
         });
       } };
     }));
@@ -2101,6 +2149,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Who are you talking to?', once: true, say: [['Urien', 'The tree.'], ['Urien', 'I have been encouraging it. It is not listening.']] },
         { t: 'Where did it used to be?', once: true, say: [['Urien', 'Over there, in front of the terrace. Perfectly good spot.'], ['You', 'So why move it?'], ['Urien', 'Progress.']] },
         { t: 'Are you ready for the barrel race?', once: true, say: [['Urien', 'Boxing Day, up Maes-y-Llan. We organise it.'], ['Urien', 'Namthip does the organising. I do the shouting.']] },
+        { t: 'What\u2019s happening at the chapel?', once: true, say: [['Urien', '\u2026'], ['Urien', 'We don\u2019t talk about the chapel.']] },
         { t: 'Is it always this quiet out here?', once: true, say: [['Urien', 'Out here, yes. In there, no.'], ['Urien', 'Will has opened his Christmas cider. Everyone is pretending they are only having one.']] },
         { t: "Shall we go in?", if: function () { return s.metUrien; }, after: function () { setScene('pub'); say([['Urien', 'In you go. Mind Ali, she is moving the furniture again.']]); } },
         BYE('In a minute.')
@@ -2367,6 +2416,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Is that a dragon carved on the screen?', once: true, say: [['Vicar', 'Our famous dragon. Centuries old, tail in a knot.'], ['Vicar', 'Visitors photograph it. The dragon has never once smiled for them.']] },
         { t: 'Can I join the Plygain?', once: true, say: [['Vicar', 'Of course! Six o\u2019clock tomorrow morning.'], ['You', 'In the morning?'], ['Vicar', 'Before dawn. That is rather the point.'], ['Vicar', 'Will usually arrives at about ten past, still singing from the night before.']] },
         { t: "What are you lighting all the candles for?", once: true, say: [['Vicar', 'Tradition. The Plygain was sung by candlelight long before anyone had electricity.'], ['Vicar', 'Which, given the state of the village power, may be just as well.']] },
+        { t: 'Do you get on with the chapel?', once: true, say: [['Vicar', 'The chapel?'], ['Vicar', 'We don\u2019t talk about the chapel.'], ['Vicar', 'I will pray for it, though. Quietly. From over here.']] },
         { t: 'Does anything ever change in here?', once: true, say: [['Vicar', 'We got a new kettle in 2009. There were complaints.']] },
         { t: "Can you help me light the village tree?", once: true, say: [['Vicar', 'I can pray for it.'], ['Vicar', 'I would also try Medium Chris. He has tools. Prayer has fewer.']] },
         { t: "What's the strangest thing that's happened here?", once: true, say: [['Vicar', 'Last year someone swore they had seen a woman in a shawl hiding something behind the dragon carving.'], ['Vicar', 'In 1870s clothes. On Christmas Eve.'], ['You', '…Must have been the cider.']] },
@@ -2461,9 +2511,11 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Where did that outside socket come from?', once: true, if: function () { return s.socketFitted; }, say: [['Terrace resident', 'Grandad had it put in, in the thirties. Socket Number One.'], ['Terrace resident', 'It is still in his ledger. With a label. And a backup label.']] },
         { t: 'That is quite a moustache.', once: true, say: [['Terrace resident', 'Thank you. It has its own comb. And its own drawer.'], ['Terrace resident', 'In winter it doubles as a scarf.']] },
         BYE('Nadolig Llawen!')
-      ] }, climb: { intro: [['Terrace resident', 'The tree? Easy! I will climb it myself.'], ['Terrace resident', 'I have ropes. Carabiners. Two winches. A pulley called Gwen.'], ['Terrace resident', 'Give me ten minutes and…'], ['', 'He stops. His moustache droops.'], ['Terrace resident', '…Ah. I have only just inventoried, safety-tested and catalogued the lot.'], ['Terrace resident', 'Every rope coiled, labelled and colour-coded. In a spreadsheet. With a backup spreadsheet.'], ['Terrace resident', 'If I use them now I will have to do it all again. Sorry, pal. We will have to find another way.']], opts: [
-        { t: 'Another way… something that can fly, maybe?', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'Jason\u2019s hawk! She has been eyeing that tree all week.'], ['Terrace resident', 'Mind, she will want feeding first. She has standards.']] },
-        { t: 'Could you not just un-catalogue one rope?', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'One rope? And break the numbering?'], ['', 'He looks at you as if you have suggested setting fire to a library.']] }
+      ] }, climb: { intro: [['Terrace resident', 'The tree? Easy! I will climb it myself.'], ['Terrace resident', 'I have ropes. Carabiners. Two winches. A pulley called Gwen.'], ['Terrace resident', 'Give me ten minutes and…'], ['', 'He stops. His moustache droops.'], ['Terrace resident', '…Ah. No. I have only just catalogued them.']], opts: [
+        { t: 'Catalogued them?', once: true, do: function () { s.heardCatalogue = true; }, say: [['Terrace resident', 'Inventoried, safety-tested, labelled and colour-coded. In a spreadsheet. With a backup spreadsheet.'], ['Terrace resident', 'If I use so much as one carabiner, I have to do the lot again.']] },
+        { t: 'Could you not just un-catalogue one rope?', once: true, if: function () { return s.heardCatalogue; }, say: [['Terrace resident', 'One rope? And break the numbering?'], ['', 'He looks at you as if you have suggested setting fire to a library.']] },
+        { t: 'Is there another way to get a star up there?', next: 'start', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'Something that can fly, you mean?'], ['Terrace resident', 'Jason’s hawk! She has been eyeing that tree all week.'], ['Terrace resident', 'Mind, she will want feeding first. She has standards.']] },
+        { t: 'Never mind.', next: 'start', say: [['Terrace resident', 'Sorry, pal. Rules are rules. Especially my rules.']] }
       ] } };
     },  };
   function showIntro(done, resume) {
@@ -2471,7 +2523,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     c.hidden = false; busy = true;
     if (playerName !== 'You') $('crawlName').value = playerName;
     if (sv) { $('crawlCont').hidden = false; $('crawlCont').textContent = 'Continue as ' + (sv.name || 'you'); $('crawlGo').textContent = 'New game'; }
-    function takeName() { var v = ($('crawlName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20); playerName = v || 'You'; try { localStorage.setItem('dolwyddelanName', playerName); } catch (e) {} }
+    function goFull() { if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return; try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.then) r.then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) {} }
+    function takeName() { goFull(); var v = ($('crawlName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20); playerName = v || 'You'; try { localStorage.setItem('dolwyddelanName', playerName); } catch (e) {} }
     function finish() {
       if (finished) return; finished = true;
       timers.forEach(clearTimeout); c.hidden = true; busy = false;
@@ -2504,7 +2557,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     $('crawlName').onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Enter') $('crawlGo').click(); };
     $('crawlName').onclick = function (e) { e.stopPropagation(); };
-    $('crawlCont').onclick = function (e) { e.stopPropagation(); audioInit(); finished = true; c.hidden = true; busy = false; if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4); resume(sv); };
+    $('crawlCont').onclick = function (e) { e.stopPropagation(); audioInit(); goFull(); finished = true; c.hidden = true; busy = false; if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4); resume(sv); };
     $('crawlGo').onclick = function (e) {
       e.stopPropagation(); audioInit(); takeName(); clearSave();
       if (musicBus) musicBus.gain.setTargetAtTime(0, AC.currentTime, 0.05);
@@ -2519,31 +2572,35 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   /* ---------- the crawl that never ends ---------- */
   var RAMBLE = [
-    'At the same time, the community council has called an emergency meeting about the previous emergency meeting. Minutes will be taken. They will mostly concern biscuits.',
-    'Elsewhere, a sheep has been staring at the bus shelter for eleven hours. Nobody knows why. Nobody has asked.',
-    'The weather is described locally as “close”. Close to what has never been established.',
-    'The Lledr continues to flow. It has done so, with only minor interruptions, for some considerable time.',
-    'It is important at this point to discuss the price of heating oil.',
-    'In detail.',
-    'In 1987 a man from Pentrefoelas parked badly outside the chapel. This has nothing to do with anything, but the village has not forgotten, and neither should you.',
-    'A full list of everyone who has ever borrowed a ladder and not given it back now follows.',
-    'Dai. Dai’s brother. The other Dai. A man known only as “the ladder man”, which in hindsight should have been a warning.',
-    'We now pause for a brief word about drainage.',
-    'The drainage situation remains complex.',
-    'Meanwhile, the castle stands silent on its hill, having heard all of this before.',
-    'There is also the matter of the recycling, which moved from Thursday to Wednesday in 2019 and has been the main topic of conversation ever since.',
-    'Are you still reading? Good. The rest of this is mostly about drainage.',
-    'Rumours that this text will end soon are, at present, unfounded.'
+    'At the same time, the village has returned to its favourite subject: Japanese knotweed.',
+    'Knotweed was first spotted by the bridge some years ago. It has since been spotted everywhere else, including, according to one report, inside a shed that was locked at the time.',
+    'Methods tried so far include cutting it, digging it, burning it, spraying it, spraying it with something stronger, salt, boiling water, a tarpaulin, a bigger tarpaulin, and asking it nicely.',
+    'None of them has worked. The tarpaulin is now also knotweed.',
+    'A man from the council came out to look at it. He took several photographs, said “oh yes, that’s knotweed”, and has not been seen since.',
+    'Opinion is divided on whether you can eat it. You can. Nobody has. The knotweed is aware of this.',
+    'Meanwhile, the water main has burst again.',
+    'It burst in March, in July, twice in October, and once on a Sunday, apparently out of spite.',
+    'When it bursts, a van arrives within the hour, looks at it, and leaves. A second van arrives three days later to put up a sign saying the road is closed. The road was already closed. It is full of water.',
+    'The pipes, it is generally agreed, are Victorian. So is the explanation.',
+    'Nobody has yet explained how the river can be so full of things that should not be in a river, while the taps have nothing in them at all.',
+    'The Lledr itself remains very beautiful, provided nobody looks too closely at what comes down it after heavy rain. One person did. They now drink only bottled water and will not say why.',
+    'Then there is the electricity.',
+    'The power went off on Tuesday. And on Wednesday, briefly, for reasons the phone line described as “a fault”.',
+    'Every house in the village owns at least four torches, eleven candles and a camping stove, and can tell you to the minute how long the longest power cut lasted.',
+    'The freezers of Dolwyddelan have thawed and refrozen so many times that some of the peas are now considered heritage.',
+    'Which brings us, as it always does, to the hydro scheme up the Cwm.',
+    'There is water coming down the mountain. There is a turbine. There is electricity. There is, somehow, still a power cut.',
+    'Everyone has an opinion about the pipe: where it goes, how big it is, whose field it crosses, and whether anyone was asked. All of these opinions have been expressed at length, at meetings, after the biscuits ran out.',
+    'And so, inevitably, to the Fflecsi bus.',
+    'The Fflecsi bus is a bus that comes when you ask it to. In theory.',
+    'You book it on an app. The app needs signal. There is no signal. There is one spot by the bridge where you can get one bar if you stand on one leg facing the castle. By the time the app has loaded, you could have walked to Betws.',
+    'Nevertheless, the Fflecsi bus is much loved, much discussed, and has been seen in the village on at least three confirmed occasions.',
+    'Are you still reading? Good. We now return to the knotweed, which has grown another foot while you were reading this.'
   ];
-  var RW = { a: ['The bin lorry', 'A hawk', 'The 14:07 to Blaenau', 'Somebody’s cousin from Betws', 'The wind', 'A Range Rover with Cheshire plates', 'The parish noticeboard', 'A suspiciously large puddle', 'The good scissors', 'A walker in shorts in December'],
-    b: ['has been seen near', 'has strong opinions about', 'was not invited to', 'is no longer speaking to', 'has been asked politely to leave', 'is thought to be behind', 'has written a strongly worded letter about', 'cannot be trusted around'],
-    c: ['the cattle grid', 'the chapel car park', 'the long-running matter of the hedge', 'a quiche', 'the postbox', 'Llanrwst', 'the drainage', 'the second-best teapot', 'the lay-by', 'Moel Siabod'],
-    d: ['', '', ' More on this later.', ' This will be important. (It will not be important.)', ' The committee is aware.', ' Again.', ' Allegedly.', ' We will return to the drainage shortly.'] };
+  var AGAIN = ['As previously mentioned: ', 'To return to an earlier point: ', 'It bears repeating: ', 'Once more, for those at the back: '];
   function ramble(i) {
-    if (i < RAMBLE.length) return RAMBLE[i];
-    var seed = i * 0x9E3779B9;
-    function pick(k) { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; t = (t ^ (t >>> 14)) >>> 0; var a = RW[k]; return a[t % a.length]; }
-    return pick('a') + ' ' + pick('b') + ' ' + pick('c') + '.' + pick('d');
+    var n = RAMBLE.length, lap = Math.floor(i / n);
+    return lap ? AGAIN[(lap - 1) % AGAIN.length] + RAMBLE[i % n].replace('At the same time, the', 'The').replace('Meanwhile, the', 'The') : RAMBLE[i];
   }
   /* ---------- player name and saving ---------- */
   var playerName = 'You', SAVE_KEY = 'dolwyddelanSave1', saving = false;
@@ -2922,7 +2979,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(58, 38, 44, 28, 'Chalkboard', function () { say([['', 'ALE, 1d. MORE ALE, 1d. FISH: ASK.'], ['', 'Somebody has crossed out NO NAVVIES ON TICK. Several times.']]); }));
       L.push(spot(126, 8, 76, 24, 'Fishing net', function () { say([['', 'An old fishing net strung across the beams, full of cork floats, dust and one very old sock.']]); }));
       L.push(spot(4, 28, 112, 8, 'Painted beam', function () { say([['', 'THE OLD FISH INN · EST. 1868, painted in gold on the beam.'], ['You', 'Eleven years. It will not make twelve.']]); }));
-      L.push(spot(2, 70, 50, 12, 'Tankards', function () { say([['', 'Pewter tankards on hooks, each with a name scratched on. Most of them say "Dai".']]); }));
+      L.push(spot(2, 70, 50, 12, 'Tankards', function () { say([['', 'Pewter tankards on hooks, each with a name scratched on. One just says "NOT YOURS".']]); }));
       L.push(spot(194, 22, 68, 34, 'The mechanical pike', function () { say([['', 'A stuffed pike rebuilt with brass gears and a snapping jaw. The Victorian crocodile.']]); }));
       if (!s.innClosed) L.push(spot(156, 100, 48, 36, 'Viaduct workers', function () { convo('workers'); }));
       if (!s.innClosed) {
@@ -3500,6 +3557,52 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   });
   $('spotsBtn').addEventListener('click', function () { showSpots = !showSpots; this.setAttribute('aria-pressed', showSpots); this.classList.toggle('sel', showSpots); });
   $('restartBtn').addEventListener('click', function () { if (!busy) restart(); });
+  /* ---------- phone sheet ---------- */
+  (function () {
+    var sh = $('sheet'), grab = $('grab'), dlg = $('dialogue'), mq = matchMedia('(orientation: landscape) and (max-height: 540px)');
+    var portrait = matchMedia('(orientation: portrait) and (max-width: 600px)'), touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0, anyway = false;
+    function peek() {
+      if (!mq.matches) return;
+      var ch = $('choices').children.length, empty = (!$('line').textContent.trim() || dlg.classList.contains('done')) && !ch;
+      dlg.classList.toggle('empty', empty); dlg.classList.toggle('final', !empty && !ch && !$('more').textContent);
+      var px = grab.offsetHeight + (empty ? 0 : dlg.offsetHeight + 4);
+      sh.style.setProperty('--peek', Math.min(px, innerHeight * 0.7) + 'px');
+      if (!empty && sh.classList.contains('open') && !sh.classList.contains('drag')) { sh.classList.remove('open'); sh.scrollTop = 0; }
+    }
+    function setOpen(o) { sh.classList.toggle('open', o); if (!o) sh.scrollTop = 0; }
+    new MutationObserver(function () { dlg.classList.remove('done'); requestAnimationFrame(peek); }).observe(dlg, { childList: true, subtree: true, characterData: true });
+    // Once the last line has been read, a tap on it (or on the picture) tucks it away.
+    function tuck() { if (mq.matches && !talking()) { dlg.classList.add('done'); peek(); } }
+    var wasFinal = false;
+    dlg.addEventListener('pointerdown', function () { wasFinal = !talking(); });
+    dlg.addEventListener('click', function () { if (wasFinal) tuck(); });
+    addEventListener('resize', function () { peek(); rot(); });
+    function rot() { $('rotate').hidden = anyway || !touch || !portrait.matches; }
+    $('rotateAnyway').onclick = function () { anyway = true; rot(); };
+    rot(); peek();
+    var y0 = null, moved = false, start = 0, t0 = 0;
+    grab.addEventListener('pointerdown', function (e) {
+      if (!mq.matches) return; grab.setPointerCapture(e.pointerId); y0 = e.clientY; moved = false; t0 = Date.now();
+      start = sh.classList.contains('open') ? 0 : sh.offsetHeight - parseFloat(getComputedStyle(sh).getPropertyValue('--peek'));
+    });
+    grab.addEventListener('pointermove', function (e) {
+      if (y0 === null) return; var dy = e.clientY - y0; if (Math.abs(dy) > 6) moved = true; if (!moved) return;
+      var max = sh.offsetHeight - parseFloat(getComputedStyle(sh).getPropertyValue('--peek'));
+      sh.classList.add('drag'); sh.style.transform = 'translate(-50%,' + Math.max(0, Math.min(max, start + dy)) + 'px)';
+    });
+    grab.addEventListener('pointerup', function (e) {
+      if (y0 === null) return; var dy = e.clientY - y0; y0 = null; sh.classList.remove('drag'); sh.style.transform = '';
+      if (!moved) { setOpen(!sh.classList.contains('open')); return; }
+      var fast = Math.abs(dy) / Math.max(1, Date.now() - t0) > 0.5, max = sh.offsetHeight - parseFloat(getComputedStyle(sh).getPropertyValue('--peek'));
+      setOpen(fast ? dy < 0 : start + dy < max / 2);
+    });
+    grab.addEventListener('pointercancel', function () { y0 = null; sh.classList.remove('drag'); sh.style.transform = ''; });
+    grab.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!sh.classList.contains('open')); } });
+    // Using a control or picking an item puts the sheet away so you can see the picture.
+    sh.addEventListener('click', function (e) { if (mq.matches && e.target.tagName === 'BUTTON' && e.composedPath().some(function (n) { return n.id === 'inv' || (n.classList && n.classList.contains('controls')); })) setTimeout(function () { setOpen(false); }, 120); });
+    cv.addEventListener('pointerdown', function () { if (mq.matches) { setOpen(false); tuck(); } });
+  })();
+
 
   /* ---------- animation ---------- */
   var flakes = [], puffs = [], trainX = 340, sleighX = -30, sheepList = [];
