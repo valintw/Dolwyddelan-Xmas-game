@@ -104,6 +104,15 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .crawl .stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 33% 72%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 58% 34%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 81% 61%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 12%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 22% 88%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 47% 8%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 90%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 5% 52%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 64% 66%, #fff 50%, transparent 51%); background-size: 260px 180px; opacity: 0.9; }
 .crawl-start { z-index: 3; position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; color: #ffd23f; }
 .crawl-start[hidden] { display: none !important; }
+.crawl-name { font-family: var(--font-display); font-size: clamp(14px, 2.6vw, 20px); color: #cfc8a0; }
+#crawlName { justify-self: center; width: min(260px, 70vw); font: 600 18px Inter, system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; border: 2px solid #ffd23f; background: #111; color: #ffd23f; text-align: center; }
+.crawl-cont { justify-self: center; font-size: 15px; padding: 6px 16px; background: transparent; color: #ffd23f; border-color: #ffd23f; }
+.crawl-cont[hidden] { display: none !important; }
+.crawl-pro { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; padding: 0 12%; text-align: center; color: #cfc8a0; font-family: var(--font-display); font-size: clamp(14px, 2.8vw, 22px); line-height: 1.45; opacity: 0; }
+.crawl-pro p { margin: 0 0 0.8em; }
+.crawl-pro .pro-title { color: #ffd23f; }
+.crawl-pro.go { animation: crawlPro 11s ease forwards; }
+@keyframes crawlPro { 0% { opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
 .crawl-start p { margin: 0; font-family: var(--font-display); font-size: clamp(13px, 2.4vw, 18px); color: #cfc8a0; }
 .crawl-far { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #4fc3f7; font-size: clamp(15px, 3.4vw, 28px); line-height: 1.4; opacity: 0; padding: 0 10%; }
 .crawl-far.go { animation: crawlFar 5.4s ease forwards; }
@@ -121,7 +130,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .crawl-text.go { animation: crawlUp 46s linear forwards; }
 @keyframes crawlUp { to { top: -140%; } }
 .crawl-skip { position: absolute; right: 10px; bottom: 10px; z-index: 5; font-size: 13px; padding: 4px 12px; background: rgba(0,0,0,0.6); color: #cfc8a0; border-color: #555; }
-@media (prefers-reduced-motion: reduce) { .crawl-view { transform: none; height: 100%; -webkit-mask-image: none; mask-image: none; overflow: auto; } .crawl-text.go, .crawl-text { animation: none; top: 0; position: relative; font-size: 16px; } .crawl-title.go, .crawl-far.go { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .crawl-view { transform: none; height: 100%; -webkit-mask-image: none; mask-image: none; overflow: auto; } .crawl-text.go, .crawl-text { animation: none; top: 0; position: relative; font-size: 16px; } .crawl-title.go, .crawl-far.go, .crawl-pro.go { animation: none; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .jaw .gear, .jaw .piston, .jaw .steam, .jaw .needle, .jaw .lever { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .veil, canvas, .jaw .upper { transition: none; } .jaw.tense .upper { animation: none; } }
 </style>
@@ -139,7 +148,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     <div class="intertitle" id="intertitle" hidden><div class="it-card"><div class="it-who" id="itWho"></div><div class="it-line" id="itLine"></div><div class="it-choices" id="itChoices"></div><div class="it-more" id="itMore"></div></div></div>
     <div class="crawl" id="crawl" hidden>
       <div class="stars"></div>
-      <div class="crawl-start" id="crawlStart"><button class="bigbtn" id="crawlGo">Press start</button><p>Turn your sound on</p></div>
+      <div class="crawl-start" id="crawlStart"><label class="crawl-name" for="crawlName">What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name"><button class="bigbtn" id="crawlGo">Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p>Turn your sound on</p></div>
+      <div class="crawl-pro" id="crawlPro"><p>A man with too much time on his hands and a Claude subscription in his pocket decided to make a little game about his home village. This is the result of his efforts.</p><p>Neither historically nor geographically correct, with tenuous puzzles and an even more slender grip on reality.</p><p>Nevertheless, for your entertainment, just your entertainment, I present…</p><p class="pro-title">the 2026 Dolwyddelan Christmas adventure game.</p></div>
       <div class="crawl-far" id="crawlFar"><div>Not very long ago, in a village,<br>really not very far away either…</div></div>
       <div class="crawl-title" id="crawlTitle"><div><span>DOLWYDDELAN</span><small>A CHRISTMAS ADVENTURE</small></div></div>
       <div class="crawl-view" id="crawlView"><div class="crawl-text" id="crawlText">
@@ -2083,7 +2093,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Any tips for lighting it?', say: [['Urien', 'Power and a star. The terrace has sockets. Somebody up there must have a star.']] },
         BYE('Back to it.')
       ] } };
-      return { start: { intro: [['Urien', 'Noswaith dda! Come to admire our tree?']], opts: [
+      return { start: { intro: [['Urien', 'Noswaith dda, {name}! Come to admire our tree?']], opts: [
         { t: "Why is the tree dark?", do: function () { s.metUrien = true; }, say: [['Urien', 'We moved it this year to sort the power out.'], ['Urien', "It didn't sort the power out. And we've lost the star."], ['Urien', 'Without lights, Siôn Corn will fly straight past Dolwyddelan.']] },
         { t: "Why are you shovelling snow?", once: true, say: [['Urien', 'Health and safety.'], ['Urien', 'Also, if Siôn Corn does land here, I want the step clear. First impressions.']] },
         { t: 'Who are you talking to?', once: true, say: [['Urien', 'The tree.'], ['Urien', 'I have been encouraging it. It is not listening.']] },
@@ -2348,7 +2358,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       ] } };
     },
     vicarToday: function () {
-      return { start: { intro: [['Vicar', 'Noswaith dda! Come to practise for the Plygain?']], opts: [
+      return { start: { intro: [['Vicar', 'Noswaith dda, {name}! Come to practise for the Plygain?']], opts: [
         { t: "What's the Plygain?", say: [['Vicar', 'Carols, sung before dawn on Christmas morning. Old Welsh ones, in three-part harmony.'], ['Vicar', 'Anyone can sing. Most people do. Some of them in tune.']] },
         { t: 'How old is this church?', once: true, say: [['Vicar', 'About 1500, built by Maredudd ab Ieuan.'], ['Vicar', 'And the bell is older still. Eight hundred-ish. AD, not o\u2019clock.']] },
         { t: 'Why is the dragon\u2019s tail tied in a knot?', once: true, say: [['Vicar', 'Like a knot in a handkerchief, people say. So he never forgets something important.'], ['Vicar', 'What he is remembering, nobody knows. He is not telling.']] },
@@ -2454,26 +2464,52 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Could you not just un-catalogue one rope?', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'One rope? And break the numbering?'], ['', 'He looks at you as if you have suggested setting fire to a library.']] }
       ] } };
     },  };
-  function showIntro(done) {
-    var c = $('crawl'), timers = [], finished = false;
+  function showIntro(done, resume) {
+    var c = $('crawl'), timers = [], finished = false, sv = loadSave();
     c.hidden = false; busy = true;
+    if (playerName !== 'You') $('crawlName').value = playerName;
+    if (sv) { $('crawlCont').hidden = false; $('crawlCont').textContent = 'Continue as ' + (sv.name || 'you'); $('crawlGo').textContent = 'New game'; }
+    function takeName() { var v = ($('crawlName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20); playerName = v || 'You'; try { localStorage.setItem('dolwyddelanName', playerName); } catch (e) {} }
     function finish() {
       if (finished) return; finished = true;
       timers.forEach(clearTimeout); c.hidden = true; busy = false;
       if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4);
       done();
     }
-    $('crawlSkip').onclick = function (e) { e.stopPropagation(); audioInit(); finish(); };
+    $('crawlSkip').onclick = function (e) { e.stopPropagation(); audioInit(); takeName(); finish(); };
+    $('crawlName').onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Enter') $('crawlGo').click(); };
+    $('crawlName').onclick = function (e) { e.stopPropagation(); };
+    $('crawlCont').onclick = function (e) { e.stopPropagation(); audioInit(); finished = true; c.hidden = true; busy = false; if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4); resume(sv); };
     $('crawlGo').onclick = function (e) {
-      e.stopPropagation(); audioInit();
+      e.stopPropagation(); audioInit(); takeName(); clearSave();
       if (musicBus) musicBus.gain.setTargetAtTime(0, AC.currentTime, 0.05);
-      $('crawlStart').hidden = true;
+      $('crawlStart').hidden = true; $('crawlSkip').textContent = 'Skip intro';
       if (reduce) { $('crawlText').classList.add('go'); return; }
-      $('crawlFar').classList.add('go');
-      timers.push(setTimeout(function () { sfx('fanfare'); $('crawlTitle').classList.add('go'); }, 5600));
-      timers.push(setTimeout(function () { $('crawlText').classList.add('go'); }, 7200));
-      timers.push(setTimeout(finish, 7200 + 46000));
+      var P = 11000;
+      $('crawlPro').classList.add('go');
+      timers.push(setTimeout(function () { $('crawlFar').classList.add('go'); }, P));
+      timers.push(setTimeout(function () { sfx('fanfare'); $('crawlTitle').classList.add('go'); }, P + 5600));
+      timers.push(setTimeout(function () { $('crawlText').classList.add('go'); }, P + 7200));
+      timers.push(setTimeout(finish, P + 7200 + 46000));
     };
+  }
+  /* ---------- player name and saving ---------- */
+  var playerName = 'You', SAVE_KEY = 'dolwyddelanSave1', saving = false;
+  try { playerName = localStorage.getItem('dolwyddelanName') || 'You'; } catch (e) {}
+  function nm(t) { return String(t).replace(/\{name\}/g, playerName === 'You' ? 'love' : playerName); }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function loadSave() { try { var v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return v && v.state && SCENES[v.state.scene] ? v : null; } catch (e) { return null; } }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function saveGame() {
+    if (!saving || !state || state.montage || state.finale || !SCENES[state.scene] || state.scene === 'villagemap' || state.scene === 'valleymap') return;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, name: playerName, at: Date.now(), state: state })); } catch (e) {}
+  }
+  function resumeGame(sv) {
+    saving = true; state = Object.assign(freshState(), sv.state); state.sel = null; state.montage = false;
+    if (sv.name) playerName = sv.name;
+    resetSheep(); puffs = []; lastScene = state.scene; $('overlay').hidden = true; $('veil').classList.remove('on'); busy = false;
+    renderInv(); setScene(state.scene); updateGoal();
+    say([['', 'Welcome back, ' + (playerName === 'You' ? 'traveller' : playerName) + '. Your game is where you left it.']]);
   }
   /* ---------- game state ---------- */
   var state;
@@ -2535,7 +2571,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     $('itWho').textContent = who || ''; $('itLine').textContent = who ? '\u201C' + line + '\u201D' : line; $('itMore').textContent = more || '';
   }
   function itHide() { $('intertitle').hidden = true; itOpen = false; $('itChoices').innerHTML = ''; }
-  function say(lines, then) { queue = lines.slice(); afterQueue = then || null; $('choices').innerHTML = ''; $('itChoices').innerHTML = ''; next(); }
+  function say(lines, then) { queue = lines.map(function (l) { return [l[0] === 'You' ? playerName : nm(l[0]), nm(l[1])].concat(l.slice(2)); }); afterQueue = then || null; $('choices').innerHTML = ''; $('itChoices').innerHTML = ''; next(); }
   function next() {
     if (!queue.length) { var f = afterQueue; afterQueue = null; $('more').textContent = ''; if (f) f(); updateGoal(); return; }
     var l = queue.shift();
@@ -2620,6 +2656,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (!silent() && itOpen) itHide();
     var pair = prevScene + '>' + id; if (['church>churchIn', 'churchIn>church', 'square>pub', 'pub>square', 'viaduct>inn', 'inn>viaduct', 'school>kitchen', 'kitchen>school'].indexOf(pair) >= 0) sfx('door');
     updateMusic();
+    saveGame();
   }
   function redraw() { setup(g); g.clearRect(0, 0, W, H); SCENES[state.scene].draw(); }
 
@@ -2685,7 +2722,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (i < steps.length) setTimeout(step, 6000);
       else setTimeout(function () {
         state.montage = false; busy = false; setScene('pub'); updateGoal();
-        say([['Will', 'You alright? You dozed off at the bar.'], ['Urien', 'Still no star, still no power. Siôn Corn will fly straight past.'], ['You', 'Not this year. I know exactly where there\u2019s a star.']]);
+        say([['Will', 'You alright, {name}? You dozed off at the bar.'], ['Urien', 'Still no star, still no power. Siôn Corn will fly straight past.'], ['You', 'Not this year. I know exactly where there\u2019s a star.']]);
       }, 6000);
     })();
   }
@@ -3014,13 +3051,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (state.power && state.starOn && !state.finale) {
       state.finale = true; redraw(); sleighX = -30; updateGoal(); updateMusic(); setTimeout(function () { sfx('sleigh'); }, 2500);
       setTimeout(function () {
-        say([['', 'The lights flicker… and burst into colour.'], ['', 'High over the valley, something with bells on crosses the moon.'], ['Urien', 'Siôn Corn. He found us.']], function () { setTimeout(credits, 600); });
+        say([['', 'The lights flicker… and burst into colour.'], ['', 'High over the valley, something with bells on crosses the moon.'], ['Urien', 'Siôn Corn. He found us.'], ['Urien', 'Diolch, {name}. Nadolig Llawen.']], function () { setTimeout(credits, 600); });
       }, 400);
     }
   }
   function credits() {
+    clearSave();
     var mg = $('mg');
-    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring ' + (playerName === 'You' ? '' : esc(playerName) + ' as the time traveller, with ') + 'Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
     $('overlay').hidden = false;
     $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
   }
@@ -3500,6 +3538,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
 
   function restart() {
+    saving = true;
     state = freshState(); resetSheep(); puffs = []; lastScene = 'square';
     $('overlay').hidden = true; $('veil').classList.remove('on'); busy = false;
     renderInv(); setScene('square');
@@ -3509,7 +3548,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
 
   state = freshState(); resetSheep(); renderInv(); setScene('square');
-  showIntro(restart);
+  showIntro(restart, resumeGame);
   (function loop(t) { frame(t || 0); requestAnimationFrame(loop); })(0);
 })();
 </script>
