@@ -127,7 +127,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .crawl-text h3 { text-align: center; margin: 0 0 0.2em; font-size: 0.9em; letter-spacing: 3px; }
 .crawl-text h2 { text-align: center; margin: 0 0 1em; font-size: 1.35em; letter-spacing: 2px; }
 .crawl-text p { margin: 0 0 1em; }
-.crawl-text.go { animation: crawlUp 46s linear forwards; }
+.crawl-view.collapse { transition: transform 1.3s cubic-bezier(.6,0,.9,.4), opacity 1.3s ease-in; transform-origin: 50% 82%; transform: rotateX(30deg) scale(0.01) rotate(540deg); opacity: 0; }
+.crawl-wise { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; color: #ffd23f; font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 6vw, 54px); letter-spacing: 2px; opacity: 0; transition: opacity 0.6s ease; }
+.crawl-wise.on { opacity: 1; }
 @keyframes crawlUp { to { top: -140%; } }
 .crawl-skip { position: absolute; right: 10px; bottom: 10px; z-index: 5; font-size: 13px; padding: 4px 12px; background: rgba(0,0,0,0.6); color: #cfc8a0; border-color: #555; }
 @media (prefers-reduced-motion: reduce) { .crawl-view { transform: none; height: 100%; -webkit-mask-image: none; mask-image: none; overflow: auto; } .crawl-text.go, .crawl-text { animation: none; top: 0; position: relative; font-size: 16px; } .crawl-title.go, .crawl-far.go, .crawl-pro.go { animation: none; opacity: 0; } }
@@ -159,8 +161,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         <p>It has not fixed the power.</p>
         <p>With no lights and no star, SIÔN CORN is certain to fly straight past Dolwyddelan on Christmas Eve, leaving an entire village without presents, or a reason to have a second mince pie.</p>
         <p>Meanwhile, deep inside Y GWYDYR, WILL has tapped his notorious Christmas cider, brewed from the apples of a mysterious tree in the churchyard.</p>
-        <p>Little does one unsuspecting villager know that three pints of it will send them hurtling through time, to rescue a railway, a viaduct, a starfish, and Christmas itself…</p>
       </div></div>
+      <div class="crawl-wise" id="crawlWise">Wise choice.</div>
       <button class="crawl-skip" id="crawlSkip">Skip intro</button>
     </div>
     <div class="overlay" id="overlay" hidden><div class="mg" id="mg"></div></div>
@@ -2476,22 +2478,72 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4);
       done();
     }
-    $('crawlSkip').onclick = function (e) { e.stopPropagation(); audioInit(); takeName(); finish(); };
+    var crawling = false, raf = 0;
+    $('crawlSkip').onclick = function (e) {
+      e.stopPropagation(); audioInit(); takeName();
+      if (!crawling) { finish(); return; }
+      if (finished || $('crawlSkip').disabled) return;
+      $('crawlSkip').disabled = true; $('crawlSkip').style.visibility = 'hidden'; timers.forEach(clearTimeout);
+      ['crawlPro', 'crawlFar', 'crawlTitle'].forEach(function (id) { $(id).classList.remove('go'); $(id).style.opacity = 0; });
+      sfx('warp');
+      if (!reduce) $('crawlView').classList.add('collapse');
+      setTimeout(function () { cancelAnimationFrame(raf); $('crawlWise').classList.add('on'); }, reduce ? 0 : 1250);
+      setTimeout(finish, reduce ? 1800 : 3400);
+    };
+    function crawlOn() {
+      var t = $('crawlText'), v = $('crawlView'), y = v.clientHeight, last = 0, made = 0;
+      t.style.top = y + 'px';
+      (function step(ts) {
+        var h = v.clientHeight, dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+        y -= h * 0.052 * dt;
+        while (t.offsetHeight + y < h * 1.6) { var p = document.createElement('p'); p.textContent = ramble(made++); t.appendChild(p); }
+        while (t.children.length > 3 && t.children[1].offsetTop + y < -h * 0.4) { y += t.children[1].offsetTop - t.children[0].offsetTop; t.removeChild(t.children[0]); }
+        t.style.top = y + 'px';
+        raf = requestAnimationFrame(step);
+      })(0);
+    }
     $('crawlName').onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Enter') $('crawlGo').click(); };
     $('crawlName').onclick = function (e) { e.stopPropagation(); };
     $('crawlCont').onclick = function (e) { e.stopPropagation(); audioInit(); finished = true; c.hidden = true; busy = false; if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4); resume(sv); };
     $('crawlGo').onclick = function (e) {
       e.stopPropagation(); audioInit(); takeName(); clearSave();
       if (musicBus) musicBus.gain.setTargetAtTime(0, AC.currentTime, 0.05);
-      $('crawlStart').hidden = true; $('crawlSkip').textContent = 'Skip intro';
-      if (reduce) { $('crawlText').classList.add('go'); return; }
+      $('crawlStart').hidden = true; crawling = true;
+      if (reduce) { for (var i = 0; i < RAMBLE.length; i++) { var p = document.createElement('p'); p.textContent = ramble(i); $('crawlText').appendChild(p); } return; }
       var P = 11000;
       $('crawlPro').classList.add('go');
       timers.push(setTimeout(function () { $('crawlFar').classList.add('go'); }, P));
       timers.push(setTimeout(function () { sfx('fanfare'); $('crawlTitle').classList.add('go'); }, P + 5600));
-      timers.push(setTimeout(function () { $('crawlText').classList.add('go'); }, P + 7200));
-      timers.push(setTimeout(finish, P + 7200 + 46000));
+      timers.push(setTimeout(crawlOn, P + 7200));
     };
+  }
+  /* ---------- the crawl that never ends ---------- */
+  var RAMBLE = [
+    'At the same time, the community council has called an emergency meeting about the previous emergency meeting. Minutes will be taken. They will mostly concern biscuits.',
+    'Elsewhere, a sheep has been staring at the bus shelter for eleven hours. Nobody knows why. Nobody has asked.',
+    'The weather is described locally as “close”. Close to what has never been established.',
+    'The Lledr continues to flow. It has done so, with only minor interruptions, for some considerable time.',
+    'It is important at this point to discuss the price of heating oil.',
+    'In detail.',
+    'In 1987 a man from Pentrefoelas parked badly outside the chapel. This has nothing to do with anything, but the village has not forgotten, and neither should you.',
+    'A full list of everyone who has ever borrowed a ladder and not given it back now follows.',
+    'Dai. Dai’s brother. The other Dai. A man known only as “the ladder man”, which in hindsight should have been a warning.',
+    'We now pause for a brief word about drainage.',
+    'The drainage situation remains complex.',
+    'Meanwhile, the castle stands silent on its hill, having heard all of this before.',
+    'There is also the matter of the recycling, which moved from Thursday to Wednesday in 2019 and has been the main topic of conversation ever since.',
+    'Are you still reading? Good. The rest of this is mostly about drainage.',
+    'Rumours that this text will end soon are, at present, unfounded.'
+  ];
+  var RW = { a: ['The bin lorry', 'A hawk', 'The 14:07 to Blaenau', 'Somebody’s cousin from Betws', 'The wind', 'A Range Rover with Cheshire plates', 'The parish noticeboard', 'A suspiciously large puddle', 'The good scissors', 'A walker in shorts in December'],
+    b: ['has been seen near', 'has strong opinions about', 'was not invited to', 'is no longer speaking to', 'has been asked politely to leave', 'is thought to be behind', 'has written a strongly worded letter about', 'cannot be trusted around'],
+    c: ['the cattle grid', 'the chapel car park', 'the long-running matter of the hedge', 'a quiche', 'the postbox', 'Llanrwst', 'the drainage', 'the second-best teapot', 'the lay-by', 'Moel Siabod'],
+    d: ['', '', ' More on this later.', ' This will be important. (It will not be important.)', ' The committee is aware.', ' Again.', ' Allegedly.', ' We will return to the drainage shortly.'] };
+  function ramble(i) {
+    if (i < RAMBLE.length) return RAMBLE[i];
+    var seed = i * 0x9E3779B9;
+    function pick(k) { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; t = (t ^ (t >>> 14)) >>> 0; var a = RW[k]; return a[t % a.length]; }
+    return pick('a') + ' ' + pick('b') + ' ' + pick('c') + '.' + pick('d');
   }
   /* ---------- player name and saving ---------- */
   var playerName = 'You', SAVE_KEY = 'dolwyddelanSave1', saving = false;
