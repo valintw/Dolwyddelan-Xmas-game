@@ -108,6 +108,18 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .crawl-start[hidden] { display: none !important; }
 .crawl-name { font-family: var(--font-display); font-size: clamp(14px, 2.6vw, 20px); color: #cfc8a0; }
 #crawlName { justify-self: center; width: min(260px, 70vw); font: 600 18px Inter, system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; border: 2px solid #ffd23f; background: #111; color: #ffd23f; text-align: center; }
+.diff { display: flex; gap: 6px; justify-content: center; }
+.diff button { font-size: 15px; padding: 5px 14px; background: transparent; color: #cfc8a0; border-color: #555; }
+.diff button[aria-checked="true"] { background: #ffd23f; color: #1c1733; border-color: #ffd23f; }
+.crawl-start .diff-note { font-family: var(--font-body); font-size: 13px; color: #9a9478; max-width: 34ch; margin: 0 auto; min-height: 2.8em; }
+.score { position: absolute; right: 10px; top: 8px; font-family: var(--font-display); font-size: 13px; color: #ffd23f; background: rgba(10, 12, 30, 0.55); padding: 3px 10px; border-radius: 999px; pointer-events: none; z-index: 2; }
+.score-pop { position: absolute; right: 14px; top: 30px; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #ffd23f; pointer-events: none; animation: scorePop 1.4s ease-out forwards; z-index: 2; }
+.score-pop.minus { color: #ff8a8a; }
+@keyframes scorePop { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-18px); } }
+.toast { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); max-width: 90%; font-family: var(--font-display); font-size: 15px; color: #1c1733; background: var(--accent); padding: 6px 14px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; z-index: 3; text-align: center; }
+.toast.on { opacity: 1; }
+.mg .final-score { font-size: clamp(18px, 3.4vw, 24px); color: #ffd23f; }
+.goal[hidden], #hintBtn[hidden] { display: none !important; }
 .crawl-cont { justify-self: center; font-size: 15px; padding: 6px 16px; background: transparent; color: #ffd23f; border-color: #ffd23f; }
 .crawl-cont[hidden] { display: none !important; }
 .crawl-pro { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; padding: 0 12%; text-align: center; color: #cfc8a0; font-family: var(--font-display); font-size: clamp(14px, 2.8vw, 22px); line-height: 1.45; opacity: 0; }
@@ -182,6 +194,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   .mg:has(.jaw) p { font-size: 15px; }
   .mg:has(.jaw) { gap: 6px; }
 }
+@media (prefers-reduced-motion: reduce) { .score-pop { animation-duration: 0.01s; } }
 @media (prefers-reduced-motion: reduce) { .jaw .gear, .jaw .piston, .jaw .steam, .jaw .needle, .jaw .lever { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .veil, canvas, .jaw .upper { transition: none; } .jaw.tense .upper { animation: none; } }
 </style>
@@ -194,12 +207,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 
   <div class="stage" id="stage">
     <canvas id="scene" role="img" aria-label="Game scene"></canvas>
+    <div class="score" id="score" aria-live="off">★ 0</div>
+    <div class="toast" id="toast" role="status"></div>
     <div class="scene-name" id="sceneName">Y Sgwâr · The Square</div>
     <div class="veil" id="veil"></div>
     <div class="intertitle" id="intertitle" hidden><div class="it-card"><div class="it-who" id="itWho"></div><div class="it-line" id="itLine"></div><div class="it-choices" id="itChoices"></div><div class="it-more" id="itMore"></div></div></div>
     <div class="crawl" id="crawl" hidden>
       <div class="stars"></div>
-      <div class="crawl-start" id="crawlStart"><label class="crawl-name" for="crawlName">What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name"><button class="bigbtn" id="crawlGo">Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p>Turn your sound on</p></div>
+      <div class="crawl-start" id="crawlStart"><label class="crawl-name" for="crawlName">What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name"><div class="diff" id="diff" role="radiogroup" aria-label="Difficulty"><button data-d="easy" role="radio">Easy</button><button data-d="medium" role="radio">Medium</button><button data-d="hard" role="radio">Hard</button></div><p class="diff-note" id="diffNote"></p><button class="bigbtn" id="crawlGo">Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p>Turn your sound on</p></div>
       <div class="crawl-pro" id="crawlPro"><p>A man with too much time on his hands and a Claude subscription in his pocket decided to make a little game about his home village. This is the result of his efforts.</p><p>Neither historically nor geographically correct, with tenuous puzzles and an even more slender grip on reality.</p><p>Nevertheless, for your entertainment, just your entertainment, I present…</p><p class="pro-title">the 2026 Dolwyddelan Christmas adventure game.</p></div>
       <div class="crawl-far" id="crawlFar"><div>Not very long ago, in a village,<br>really not very far away either…</div></div>
       <div class="crawl-title" id="crawlTitle"><div><span>DOLWYDDELAN</span><small>A CHRISTMAS ADVENTURE</small></div></div>
@@ -2529,6 +2544,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     var c = $('crawl'), timers = [], finished = false, sv = loadSave();
     c.hidden = false; busy = true;
     if (playerName !== 'You') $('crawlName').value = playerName;
+    function pickDiff(d) { difficulty = d; try { localStorage.setItem('dolwyddelanDiff', d); } catch (e) {} [].forEach.call($('diff').children, function (b) { b.setAttribute('aria-checked', b.dataset.d === d); }); $('diffNote').textContent = DIFFS[d].note; }
+    [].forEach.call($('diff').children, function (b) { b.onclick = function (e) { e.stopPropagation(); pickDiff(b.dataset.d); }; });
+    pickDiff(difficulty);
     if (sv) { $('crawlCont').hidden = false; $('crawlCont').textContent = 'Continue as ' + (sv.name || 'you'); $('crawlGo').textContent = 'New game'; }
     function goFull() { if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return; try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.then) r.then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) {} }
     function takeName() { goFull(); var v = ($('crawlName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20); playerName = v || 'You'; try { localStorage.setItem('dolwyddelanName', playerName); } catch (e) {} }
@@ -2609,6 +2627,47 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     var n = RAMBLE.length, lap = Math.floor(i / n);
     return lap ? AGAIN[(lap - 1) % AGAIN.length] + RAMBLE[i % n].replace('At the same time, the', 'The').replace('Meanwhile, the', 'The') : RAMBLE[i];
   }
+  /* ---------- score and help ---------- */
+  var MIN = 60000;
+  var DIFFS = {
+    easy: { label: 'Easy', mult: 1, goalAt: 0, hintAt: 0, note: 'The goal and the Hint button are always there.' },
+    medium: { label: 'Medium', mult: 1.5, goalAt: 5 * MIN, hintAt: 10 * MIN, note: 'Stuck for 5 minutes? The goal appears. Stuck for 10? So does Hint.' },
+    hard: { label: 'Hard', mult: 2, goalAt: 10 * MIN, hintAt: 20 * MIN, note: 'The goal appears after 10 minutes stuck, Hint after 20. Double points.' }
+  };
+  var difficulty = 'medium', lastResult = null;
+  try { var d0 = localStorage.getItem('dolwyddelanDiff'); if (DIFFS[d0]) difficulty = d0; } catch (e) {}
+  function dset() { return DIFFS[(state && state.diff) || difficulty] || DIFFS.medium; }
+  function hashLine(a, b) { var t = a + '|' + b, h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function addPoints(n, raw) {
+    if (!state || !saving) return;
+    var v = raw ? n : Math.round(n * dset().mult); if (!v) return;
+    state.score = Math.max(0, (state.score || 0) + v); showScore();
+    var el = document.createElement('div'); el.className = 'score-pop' + (v < 0 ? ' minus' : ''); el.textContent = (v > 0 ? '+' : '') + v;
+    $('stage').appendChild(el); setTimeout(function () { el.remove(); }, 1500);
+  }
+  function showScore() { $('score').textContent = '★ ' + ((state && state.score) || 0); }
+  function sawLine(who, text) { if (!state || !text) return; state.seen = state.seen || {}; var k = hashLine(who, text); if (!state.seen[k]) { state.seen[k] = 1; addPoints(1); } }
+  function sawScene(id) { if (!state || id === 'villagemap' || id === 'valleymap') return; state.visited = state.visited || {}; if (!state.visited[id]) { state.visited[id] = 1; addPoints(5); } }
+  function progressed() { if (state) state.stuckMs = 0; applyHelp(); }
+  var helpShown = { goal: null, hint: null };
+  function applyHelp() {
+    if (!state) return;
+    var d = dset(), st = state.stuckMs || 0, g = st >= d.goalAt, h = st >= d.hintAt;
+    $('goal').hidden = !g; $('hintBtn').hidden = !h;
+    if (saving && helpShown.goal === false && g && d.goalAt) toast('Stuck? Your goal is showing now.');
+    else if (saving && helpShown.hint === false && h && d.hintAt) toast('Still stuck? The Hint button is back.');
+    helpShown.goal = g; helpShown.hint = h;
+    if (window.__peek) window.__peek();
+  }
+  var toastT = 0;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 4500); }
+  setInterval(function () {
+    if (!saving || !state || document.hidden || !$('crawl').hidden || state.finale) return;
+    state.playMs = (state.playMs || 0) + 1000; state.stuckMs = (state.stuckMs || 0) + 1000;
+    applyHelp();
+    if (state.playMs % 15000 === 0) saveGame();
+  }, 1000);
+  function fmtTime(ms) { var m = Math.floor(ms / MIN), h = Math.floor(m / 60); return h ? h + 'h ' + (m % 60) + 'm' : m + ' min'; }
   /* ---------- player name and saving ---------- */
   var playerName = 'You', SAVE_KEY = 'dolwyddelanSave1', saving = false;
   try { playerName = localStorage.getItem('dolwyddelanName') || 'You'; } catch (e) {}
@@ -2624,7 +2683,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     saving = true; state = Object.assign(freshState(), sv.state); state.sel = null; state.montage = false;
     if (sv.name) playerName = sv.name;
     resetSheep(); puffs = []; lastScene = state.scene; $('overlay').hidden = true; $('veil').classList.remove('on'); busy = false;
-    renderInv(); setScene(state.scene); updateGoal();
+    if (!DIFFS[state.diff]) state.diff = 'medium'; helpShown = { goal: null, hint: null };
+    renderInv(); setScene(state.scene); updateGoal(); showScore(); applyHelp();
     say([['', 'Welcome back, ' + (playerName === 'You' ? 'traveller' : playerName) + '. Your game is where you left it.']]);
   }
   /* ---------- game state ---------- */
@@ -2633,7 +2693,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     return { act: 1, scene: 'square', inv: [], sel: null, metUrien: false, pint: false, sheepPenned: false, jarGiven: false, sawChurch: false,
       engineRide: false, metGethin: false, slate: false, innkeeperBusy: false, innClosed: false, boathook: false, starfishPiece: false,
       starMade: false, starHidden: false, trainArrived: false, flaskGot: false, crowbar: false, star: false, metResident: false,
-      turkey: false, power: false, starOn: false, finale: false, era: 'today', lit: false };
+      turkey: false, power: false, starOn: false, finale: false, era: 'today', lit: false, diff: difficulty, score: 0, seen: {}, visited: {}, playMs: 0, stuckMs: 0, hintsUsed: 0 };
   }
 
   var ITEMS = {
@@ -2691,7 +2751,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   function next() {
     if (!queue.length) { var f = afterQueue; afterQueue = null; $('more').textContent = ''; if (f) f(); updateGoal(); return; }
     var l = queue.shift();
-    $('speaker').textContent = l[0]; $('line').textContent = l[1];
+    $('speaker').textContent = l[0]; $('line').textContent = l[1]; sawLine(l[0], l[1]);
     $('more').textContent = queue.length || afterQueue ? 'Tap to continue' : '';
     if (silent()) { itShow(l[0], l[1], queue.length || afterQueue ? 'Tap to continue' : 'Tap to close'); $('speaker').textContent = ''; $('line').textContent = ''; $('more').textContent = 'Silent film: read the title card above.'; }
     else if (itOpen) itHide();
@@ -2709,7 +2769,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     });
   }
   function talking() { return queue.length > 0 || !!afterQueue || $('choices').children.length > 0 || $('itChoices').children.length > 0 || itOpen; }
-  function give(id) { if (state.inv.indexOf(id) < 0) state.inv.push(id); renderInv(); sfx('pickup'); }
+  function give(id) { state.got = state.got || {}; if (!state.got[id]) { state.got[id] = 1; addPoints(10); progressed(); } if (state.inv.indexOf(id) < 0) state.inv.push(id); renderInv(); sfx('pickup'); }
   function take(id) { state.inv = state.inv.filter(function (i) { return i !== id; }); if (state.sel === id) state.sel = null; renderInv(); }
   function has(id) { return state.inv.indexOf(id) >= 0; }
 
@@ -2755,7 +2815,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     var need = []; if (!s.star) need.push('find the star'); if (!s.power) need.push(s.turkeyGiven ? 'find a long enough lead' : 'get power'); if (s.star && !s.starOn) need.push(s.hawkFed ? 'get the star on top' : 'get the hawk on side');
     return 'Light the tree: ' + need.join(', ');
   }
-  function updateGoal() { if (state) $('goal').innerHTML = '<b>Goal:</b> ' + goal(); }
+  function updateGoal() { if (!state) return; var gl = goal(); $('goal').innerHTML = '<b>Goal:</b> ' + gl; if (state.lastGoal !== undefined && state.lastGoal !== gl) { state.goalsDone = state.goalsDone || {}; if (!state.goalsDone[state.lastGoal]) { state.goalsDone[state.lastGoal] = 1; addPoints(50); } progressed(); } state.lastGoal = gl; }
 
   /* ---------- scenes and cards ---------- */
   function setScene(id) {
@@ -2772,6 +2832,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (!silent() && itOpen) itHide();
     var pair = prevScene + '>' + id; if (['church>churchIn', 'churchIn>church', 'square>pub', 'pub>square', 'viaduct>inn', 'inn>viaduct', 'school>kitchen', 'kitchen>school'].indexOf(pair) >= 0) sfx('door');
     updateMusic();
+    sawScene(id);
     saveGame();
   }
   function redraw() { setup(g); g.clearRect(0, 0, W, H); SCENES[state.scene].draw(); }
@@ -3172,9 +3233,11 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
   }
   function credits() {
+    addPoints(250);
+    lastResult = { name: playerName, score: state.score || 0, diff: (state.diff || 'medium'), ms: state.playMs || 0, hints: state.hintsUsed || 0 };
     clearSave();
     var mg = $('mg');
-    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring ' + (playerName === 'You' ? '' : esc(playerName) + ' as the time traveller, with ') + 'Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + lastResult.score + ' points · ' + DIFFS[lastResult.diff].label + ' · ' + fmtTime(lastResult.ms) + (lastResult.hints ? ' · ' + lastResult.hints + ' hint' + (lastResult.hints > 1 ? 's' : '') : ' · no hints') + '</p><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring ' + (playerName === 'You' ? '' : esc(playerName) + ' as the time traveller, with ') + 'Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
     $('overlay').hidden = false;
     $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
   }
@@ -3554,7 +3617,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   $('soundBtn').addEventListener('click', function () { audioInit(); setSound(!soundOn); this.setAttribute('aria-pressed', soundOn); this.classList.toggle('sel', soundOn); this.textContent = soundOn ? 'Sound on' : 'Sound off'; });
   document.addEventListener('pointerdown', function () { audioInit(); }, true);
   $('dialogue').addEventListener('click', function () { if (queue.length) next(); else if (afterQueue && !$('choices').children.length) next(); });
-  $('hintBtn').addEventListener('click', function () { if (!busy) say([['Hint', hint()]]); });
+  $('hintBtn').addEventListener('click', function () { if (busy) return; var h = hint(); state.hintSeen = state.hintSeen || {}; if (!state.hintSeen[h]) { state.hintSeen[h] = 1; state.hintsUsed = (state.hintsUsed || 0) + 1; addPoints(-20, true); } say([['Hint', h]]); });
   $('mapBtn').addEventListener('click', function () {
     if (busy) return;
     if (state.scene === 'villagemap' || state.scene === 'valleymap') { setScene(lastScene); return; }
@@ -3572,7 +3635,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (!mq.matches) return;
       var ch = $('choices').children.length, empty = (!$('line').textContent.trim() || dlg.classList.contains('done')) && !ch;
       dlg.classList.toggle('empty', empty); dlg.classList.toggle('final', !empty && !ch && !$('more').textContent);
-      var px = grab.offsetHeight + (empty ? 0 : dlg.offsetHeight + 4);
+      var gv = !$('goal').hidden, px = gv ? $('goal').offsetTop + $('goal').offsetHeight + 6 : grab.offsetHeight + (empty ? 0 : dlg.offsetHeight + 4);
       sh.style.setProperty('--peek', Math.min(px, innerHeight * 0.7) + 'px');
       if (!empty && sh.classList.contains('open') && !sh.classList.contains('drag')) { sh.classList.remove('open'); sh.scrollTop = 0; }
     }
@@ -3586,7 +3649,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     addEventListener('resize', function () { peek(); rot(); });
     function rot() { $('rotate').hidden = anyway || !touch || !portrait.matches; }
     $('rotateAnyway').onclick = function () { anyway = true; rot(); };
-    rot(); peek();
+    rot(); peek(); window.__peek = peek;
     var y0 = null, moved = false, start = 0, t0 = 0;
     grab.addEventListener('pointerdown', function (e) {
       if (!mq.matches) return; grab.setPointerCapture(e.pointerId); y0 = e.clientY; moved = false; t0 = Date.now();
@@ -3700,12 +3763,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
 
   function restart() {
-    saving = true;
+    saving = true; helpShown = { goal: null, hint: null };
     state = freshState(); resetSheep(); puffs = []; lastScene = 'square';
     $('overlay').hidden = true; $('veil').classList.remove('on'); busy = false;
-    renderInv(); setScene('square');
+    renderInv(); setScene('square'); showScore(); applyHelp();
     card('Christmas Eve, today', 'Dolwyddelan, at dusk.', null, function () {
-      say([['', 'The square is quiet. The tree is up, but it’s dark.'], ['', 'Tap things in the picture to interact. The Map gets you about, and Hint helps if you’re stuck.']]);
+      say([['', 'The square is quiet. The tree is up, but it’s dark.'], ['', 'Tap things in the picture to interact. The Map gets you about' + (state.diff === 'easy' ? ', and Hint helps if you’re stuck.' : '. If you get properly stuck, help will turn up eventually.')]]);
     }, 2400);
   }
 

@@ -46,6 +46,7 @@ const { chromium } = require('playwright');
   await item('turkey'); await tap(110, 136); await drain(); await map(); await tap(232, 130); await drain(); await log('school'); await shot('sch1.png'); await tap(160, 120); await drain(); await log('kitchen'); await tap(116, 135); await drain(); await pick('Could I borrow that extension reel?'); await drain(); await pick('By the window?'); await drain(); await pick('Exactly where it was this morning?'); await drain(); await shot('sch2.png'); await map(); await tap(80, 28); await drain(); await item('Extension reel'); await tap(110, 136); await drain(); await log('power'); await item('giblets'); await tap(240, 128); await drain(); await item('starfish star'); await tap(240, 128); await drain(); await W(1500); await drain(); await W(800);
   await shot('e8.png'); await log('end');
   console.log('credits:', !(await p.$eval('#overlay', e => e.hidden)), 'inv:', await p.$eval('#inv', e => e.textContent));
+  console.log('final score:', await p.$eval('.final-score', e => e.textContent).catch(() => 'MISSING'), '| help visible:', await p.isVisible('#goal'), await p.isVisible('#hintBtn'));
   console.log('errors:', errs);
   await b.close();
 })();
