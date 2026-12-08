@@ -1983,6 +1983,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       case 'gulp': for (var k = 0; k < 3; k++) v('sine', 320, 0.12, 0.25, { glide: 140, pluck: 0.16, at: k * 0.28 }); break;
       case 'warp': n(2.2, 0.18, { filter: ['bandpass', 300, 2], sweep: 4000 }); [72, 76, 79, 84].forEach(function (m, i) { v('sine', mtof(m), 1.4, 0.05, { at: i * 0.15, attack: 0.3, release: 0.8, vib: [7, 0.02] }); }); break;
       case 'handbell': [0, 0.5, 1].forEach(function (d, i) { v('sine', mtof(88), 1.6, 0.12 - i * 0.03, { at: d, pluck: 2 }); v('sine', mtof(88) * 2.4, 0.6, 0.04, { at: d, pluck: 0.8 }); }); break;
+      case 'whirr': v('sawtooth', 180, 1.6, 0.03, { glide: 420, attack: 0.3, release: 0.4, filter: ['lowpass', 1200] }); n(1.4, 0.05, { filter: ['bandpass', 900, 2] }); break;
       case 'chime': [79, 83, 86].forEach(function (m, i) { v('sine', mtof(m), 0.4, 0.06, { at: i * 0.12, pluck: 1 }); }); break;
       case 'tooth': v('square', 900, 0.03, 0.06, { pluck: 0.05, filter: ['bandpass', 1200, 3] }); break;
       case 'clank': v('square', 220, 0.05, 0.08, { pluck: 0.12, filter: ['bandpass', 1500, 6] }); v('square', 330, 0.05, 0.06, { pluck: 0.1, at: 0.05, filter: ['bandpass', 2400, 6] }); break;
@@ -3023,35 +3024,78 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     say([['', 'You wave the red flag at the line with great conviction.'], ['Jon R', 'Textbook.'], ['Jon R', 'Textbook.'], ['', 'You hand the flag back. The Jon Rs fold it with tremendous care.']], busDash);
   }
   function busDash() {
-    say([['', 'Silence. No train. Then a man in a hi-vis jacket sticks a sign on the shelter.'], ['', 'SAFLE BWS YN LLE TRÊN · RAIL REPLACEMENT BUS. Departs from Y Gwydyr in 3 minutes.'], ['Jon R', 'Outrageous.'], ['Jon R', 'Disgraceful.'], ['You', "The pub's 500 yards away! RUN!"]], function () {
-      busy = true;
-      var mg = $('mg'), taps = 0, need = 22, t0 = Date.now(), dur = 5000, done = false;
-      mg.innerHTML = '<h2>Leg it to the bus!</h2><p id="mgMsg">Tap RUN as fast as you can.</p><div class="bar"><div id="runBar"></div></div><div><button class="bigbtn" id="runBtn">RUN!</button></div><p id="mgTime"></p>';
-      $('overlay').hidden = false;
-      $('runBtn').addEventListener('click', function () {
-        if (done) return; taps++; sfx('snow'); $('runBar').style.width = Math.min(100, taps / need * 100) + '%';
-        if (taps >= need) end(true);
-      });
-      var timer = setInterval(function () {
-        var left = Math.max(0, dur - (Date.now() - t0));
-        $('mgTime').textContent = (left / 1000).toFixed(1) + ' seconds';
-        if (left <= 0) end(false);
-      }, 100);
-      function end(ok) {
-        if (done) return; done = true; clearInterval(timer); sfx('bus');
-        $('overlay').hidden = true; busy = false;
-        var lines = ok ? [['', 'You skid round the corner just as the bus doors hiss open. Made it!']] : [['', 'You run out of puff halfway up the road…'], ['Pete', 'Hop on!'], ['', 'Pete pulls up on his e-bike. You arrive at the bus stop in a blur of tinsel.']];
-        lines.push(['', 'One rail replacement bus to Llanrwst and back later…']);
-        say(lines, function () {
-          veil('Llanrwst and back…', true, 2400, function () { setScene('square'); }, function () {
-            state.turkey = true; give('turkey');
-            say([['', "You're back in the square with a turkey under your arm."], ['You', 'Now to cash this in for some electricity.']]);
-          });
-        });
-      }
+    say([['', 'Silence. No train. Then a man in a hi-vis jacket sticks a sign on the shelter.'], ['', 'SAFLE BWS YN LLE TRÊN · RAIL REPLACEMENT BUS. Departs from Y Gwydyr in 3 minutes.'], ['Jon R', 'Outrageous.'], ['Jon R', 'Disgraceful.'], ['You', "The pub's 500 yards away! RUN!"]], runDash);
+  }
+  function runDash() {
+    busy = true;
+    var mg = $('mg'), taps = 0, need = 22, t0 = Date.now(), dur = 5000, done = false;
+    mg.innerHTML = '<h2>Leg it to the bus!</h2><p id="mgMsg">Tap RUN as fast as you can.</p><div class="bar"><div id="runBar"></div></div><div><button class="bigbtn" id="runBtn">RUN!</button></div><p id="mgTime"></p>';
+    $('overlay').hidden = false;
+    $('runBtn').addEventListener('click', function () {
+      if (done) return; taps++; sfx('snow'); $('runBar').style.width = Math.min(100, taps / need * 100) + '%';
+      if (taps >= need) end(true);
+    });
+    var timer = setInterval(function () {
+      var left = Math.max(0, dur - (Date.now() - t0));
+      $('mgTime').textContent = (left / 1000).toFixed(1) + ' seconds';
+      if (left <= 0) end(false);
+    }, 100);
+    function end(ok) {
+      if (done) return; done = true; clearInterval(timer);
+      $('overlay').hidden = true; busy = false;
+      if (ok) { sfx('bus'); say([['', 'You skid round the corner just as the bus doors hiss open. Made it!']], toLlanrwst); return; }
+      say([['', 'You run out of puff before you have even left the platform.'], ['', 'From down the road comes a faint electric whine…']], peteArrives);
+    }
+  }
+  var pete = null;
+  function peteArrives() {
+    busy = true; me.face = -1;
+    pete = { mode: 'arrive', t0: performance.now() };
+    sfx('whirr');
+  }
+  function peteOffer() {
+    say([['Pete', 'Need a lift? You look like a person who has just lost a race against a bus.'], ['Pete', 'Hop on the back. She does twenty-five downhill. Uphill… we will see.']], function () {
+      choose([
+        { t: 'Hop on!', f: function () { say([['Pete', 'Helmet. Safety first.'], ['', 'He hands you a spare helmet. It is shaped like a Christmas pudding.']], function () { busy = true; pete.mode = 'ride'; pete.t0 = performance.now(); sfx('whirr'); }); } },
+        { t: "I'll try running again.", f: function () { say([['Pete', 'Go on then. I will wait here. With the bike. And the helmet.']], runDash); } }
+      ]);
     });
   }
-
+  function toLlanrwst() {
+    say([['', 'One rail replacement bus to Llanrwst and back later…']], function () {
+      veil('Llanrwst and back…', true, 2400, function () { pete = null; setScene('square'); }, function () {
+        state.turkey = true; give('turkey');
+        say([['', "You're back in the square with a turkey under your arm."], ['You', 'Now to cash this in for some electricity.']]);
+      });
+    });
+  }
+  function eBike(x0, y0, rider2, t) { g.save(); g.translate(x0, y0); g.scale(CS, CS); eBikeRaw(0, 0, rider2, t); g.restore(); }
+  function eBikeRaw(x, y, rider2, t) {
+    var spin = reduce ? 0 : t * 0.02;
+    [[x - 9, y - 4.5], [x + 9, y - 4.5]].forEach(function (w) {
+      circle(g, w[0], w[1], 4.5, '#16161c', 0.4); circle(g, w[0], w[1], 3.6, '#3a3f52');
+      g.strokeStyle = '#c9ccd8'; g.lineWidth = 0.3; for (var k = 0; k < 4; k++) { var a = spin + k * Math.PI / 4; g.beginPath(); g.moveTo(w[0] - Math.cos(a) * 3.4, w[1] - Math.sin(a) * 3.4); g.lineTo(w[0] + Math.cos(a) * 3.4, w[1] + Math.sin(a) * 3.4); g.stroke(); }
+    });
+    g.strokeStyle = '#2f9a6a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - 9, y - 4.5); g.lineTo(x - 2, y - 13); g.lineTo(x + 6, y - 13); g.lineTo(x + 9, y - 4.5); g.moveTo(x - 2, y - 13); g.lineTo(x + 1, y - 4.5); g.lineTo(x - 9, y - 4.5); g.stroke();
+    rrect(g, x - 1, y - 12, 5, 3.4, 1, '#2a2a30', 0.3); circle(g, x + 2.4, y - 10.4, 0.5, '#6aff9a');
+    g.lineWidth = 0.8; g.strokeStyle = '#2a2a30'; g.beginPath(); g.moveTo(x + 6, y - 13); g.lineTo(x + 7, y - 17); g.lineTo(x + 4.4, y - 17.4); g.stroke();
+    rect(g, x - 4.4, y - 15, 4.4, 1.2, '#2a2a30'); if (rider2) rect(g, x - 10, y - 13.6, 6, 1.2, '#2a2a30');
+    circle(g, x + 7.6, y - 15, 0.9, '#fff6c8');
+  }
+  function drawPete(t) {
+    if (!pete) return;
+    var e = (t - pete.t0) / 1000, x, ride = pete.mode === 'ride';
+    if (pete.mode === 'arrive') { var k = Math.min(1, reduce ? 1 : e / 2.2); x = -30 + (150 - -30) * (1 - Math.pow(1 - k, 2)); if (k >= 1 && !pete.offered) { pete.offered = true; busy = false; pete.mode = 'wait'; peteOffer(); } }
+    else if (pete.mode === 'wait') x = 150;
+    else { x = 150 + (reduce ? 400 : Math.pow(e, 1.6) * 120); if ((x > 360 || reduce) && !pete.gone) { pete.gone = true; busy = false; sfx('bus'); toLlanrwst(); } }
+    var y = 168, bob = !reduce && pete.mode !== 'wait' ? Math.sin(t * 0.03) * 0.4 : 0;
+    eBike(x, y + bob, ride, t);
+    var hy = y - 8 + bob - 20 * CS * 0.85;
+    person(x + 2, y - 8 + bob, { coat: '#d8b830', s: 0.85, legs: '#23263a', armUp: false });
+    ellipse(g, x + 2, hy - 1.6, 4.6, 2.8, '#3a8a5a', 0.35); rect(g, x - 2.4, hy - 1.8, 9, 1, '#1f2a24');
+    if (ride) { var py2 = y - 8 + bob - 20 * CS * 0.85; person(x - 10, y - 8 + bob, { coat: '#2e62a8', s: 0.85, scarf: '#e8bb3c' }); circle(g, x - 10, py2 - 0.6, 4.2, '#5a2a1a', 0.35); ellipse(g, x - 10, py2 - 3.4, 3, 1.1, '#f4ecd8'); circle(g, x - 10, py2 - 4.8, 0.8, '#2f8a4a'); circle(g, x - 9, py2 - 4.8, 0.5, '#c0392b'); }
+    if (pete.mode === 'arrive' && !reduce) { g.globalAlpha = 0.4; for (var sp = 0; sp < 3; sp++) circle(g, x - 14 - sp * 4, y - 1 - Math.random() * 2, 1 + Math.random(), '#ffffff'); g.globalAlpha = 1; }
+  }
   /* ---------- steampunk pike clockwork ---------- */
   function gearShape(c, x, y, r, n, rot, fill) {
     c.beginPath();
@@ -3246,6 +3290,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   function drawPlayer() {
     if (!FLOOR[state.scene] || state.montage) return;
+    if (pete && pete.mode === 'ride') return;
     var bob = me.moving ? Math.abs(Math.sin(me.phase)) * 1.1 : 0;
     var swing = me.moving ? Math.sin(me.phase) * 1.6 : 0;
     g.save(); g.translate(me.x, me.y); g.scale(me.face * CS, CS);
@@ -3344,7 +3389,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'square') { var svq = g; g = ctx; drawUrien(t); g = svq; }
     if (sc === 'castle') { var svc2 = g; g = ctx; castleFolk(t); g = svc2; }
     if (sc === 'inn') { pikeClockwork(t); var svi = g; g = ctx; drawInnLife(t); g = svi; }
-    if (sc === 'station') { var svs = g; g = ctx; drawJons(t); g = svs; }
+    if (sc === 'station') { var svs = g; g = ctx; drawJons(t); drawPete(t); g = svs; }
     if (sc === 'churchIn') { var svc = g; g = ctx; updateVicar(performance.now()); drawChurchLife(t); g = svc; }
     if (sc === 'kitchen') { var svk = g; g = ctx; updateAliK(performance.now()); drawAliK(t); g = svk; }
     if (sc === 'viaduct') { var sv = g; g = ctx; viaductWorkers(t); updateGethin(performance.now()); drawGethin(t); g = sv; }
