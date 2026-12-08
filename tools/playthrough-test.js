@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('file://' + process.cwd() + '/../index.html');
-  const cv = p.locator('canvas'); await p.waitForTimeout(300);
+  const cv = p.locator('canvas'); await p.waitForTimeout(300); await p.click('#crawlSkip');
   const box = await cv.boundingBox();
   const W = async (ms) => p.waitForTimeout(ms);
   const tap = async (x, y) => { await p.mouse.click(box.x + x / 320 * box.width, box.y + y / 180 * box.height); await W(2900); };

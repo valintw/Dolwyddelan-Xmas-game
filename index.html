@@ -99,6 +99,29 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 @keyframes steam { from { opacity: 0.8; transform: translateY(0); } to { opacity: 0; transform: translateY(-18px); } }
 @keyframes needle { from { transform: rotate(-30deg); } to { transform: rotate(60deg); } }
 @keyframes lever { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+.crawl { position: absolute; inset: 0; z-index: 40; background: #000; overflow: hidden; perspective: 340px; font-family: "Inter", system-ui, sans-serif; }
+.crawl[hidden] { display: none !important; }
+.crawl .stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 33% 72%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 58% 34%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 81% 61%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 12%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 22% 88%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 47% 8%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 90%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 5% 52%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 64% 66%, #fff 50%, transparent 51%); background-size: 260px 180px; opacity: 0.9; }
+.crawl-start { z-index: 3; position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; color: #ffd23f; }
+.crawl-start[hidden] { display: none !important; }
+.crawl-start p { margin: 0; font-family: var(--font-display); font-size: clamp(13px, 2.4vw, 18px); color: #cfc8a0; }
+.crawl-far { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #4fc3f7; font-size: clamp(15px, 3.4vw, 28px); line-height: 1.4; opacity: 0; padding: 0 10%; }
+.crawl-far.go { animation: crawlFar 5.4s ease forwards; }
+@keyframes crawlFar { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.crawl-title { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; text-align: center; opacity: 0; color: #ffd23f; }
+.crawl-title span { display: block; font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 9vw, 84px); letter-spacing: 2px; line-height: 0.95; -webkit-text-stroke: 1px #000; }
+.crawl-title small { display: block; font-family: var(--font-display); font-size: clamp(14px, 3vw, 26px); letter-spacing: 6px; margin-top: 6px; }
+.crawl-title.go { animation: crawlTitle 9s cubic-bezier(.3,.6,.6,1) forwards; }
+@keyframes crawlTitle { 0% { opacity: 1; transform: scale(1.7); } 88% { opacity: 1; } 100% { opacity: 0; transform: scale(0.02); } }
+.crawl-view { pointer-events: none; position: absolute; left: 10%; right: 10%; bottom: 0; height: 230%; transform-origin: 50% 100%; transform: rotateX(30deg); overflow: hidden; -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 88%); mask-image: linear-gradient(to top, #000 55%, transparent 88%); }
+.crawl-text { position: absolute; left: 0; right: 0; top: 100%; color: #ffd23f; font-weight: 700; font-size: clamp(16px, 4vw, 34px); line-height: 1.35; text-align: justify; }
+.crawl-text h3 { text-align: center; margin: 0 0 0.2em; font-size: 0.9em; letter-spacing: 3px; }
+.crawl-text h2 { text-align: center; margin: 0 0 1em; font-size: 1.35em; letter-spacing: 2px; }
+.crawl-text p { margin: 0 0 1em; }
+.crawl-text.go { animation: crawlUp 46s linear forwards; }
+@keyframes crawlUp { to { top: -140%; } }
+.crawl-skip { position: absolute; right: 10px; bottom: 10px; z-index: 5; font-size: 13px; padding: 4px 12px; background: rgba(0,0,0,0.6); color: #cfc8a0; border-color: #555; }
+@media (prefers-reduced-motion: reduce) { .crawl-view { transform: none; height: 100%; -webkit-mask-image: none; mask-image: none; overflow: auto; } .crawl-text.go, .crawl-text { animation: none; top: 0; position: relative; font-size: 16px; } .crawl-title.go, .crawl-far.go { animation: none; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .jaw .gear, .jaw .piston, .jaw .steam, .jaw .needle, .jaw .lever { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .veil, canvas, .jaw .upper { transition: none; } .jaw.tense .upper { animation: none; } }
 </style>
@@ -114,6 +137,22 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     <div class="scene-name" id="sceneName">Y Sgwâr · The Square</div>
     <div class="veil" id="veil"></div>
     <div class="intertitle" id="intertitle" hidden><div class="it-card"><div class="it-who" id="itWho"></div><div class="it-line" id="itLine"></div><div class="it-choices" id="itChoices"></div><div class="it-more" id="itMore"></div></div></div>
+    <div class="crawl" id="crawl" hidden>
+      <div class="stars"></div>
+      <div class="crawl-start" id="crawlStart"><button class="bigbtn" id="crawlGo">Press start</button><p>Turn your sound on</p></div>
+      <div class="crawl-far" id="crawlFar"><div>Not very long ago, in a village,<br>really not very far away either…</div></div>
+      <div class="crawl-title" id="crawlTitle"><div><span>DOLWYDDELAN</span><small>A CHRISTMAS ADVENTURE</small></div></div>
+      <div class="crawl-view" id="crawlView"><div class="crawl-text" id="crawlText">
+        <h3>EPISODE XII</h3>
+        <h2>A NEW STAR</h2>
+        <p>It is a period of great unrest. The village Christmas tree has been moved, in order to fix the power.</p>
+        <p>It has not fixed the power.</p>
+        <p>With no lights and no star, SIÔN CORN is certain to fly straight past Dolwyddelan on Christmas Eve, leaving an entire village without presents, or a reason to have a second mince pie.</p>
+        <p>Meanwhile, deep inside Y GWYDYR, WILL has tapped his notorious Christmas cider, brewed from the apples of a mysterious tree in the churchyard.</p>
+        <p>Little does one unsuspecting villager know that three pints of it will send them hurtling through time, to rescue a railway, a viaduct, a starfish, and Christmas itself…</p>
+      </div></div>
+      <button class="crawl-skip" id="crawlSkip">Skip intro</button>
+    </div>
     <div class="overlay" id="overlay" hidden><div class="mg" id="mg"></div></div>
   </div>
 
@@ -1984,6 +2023,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       case 'warp': n(2.2, 0.18, { filter: ['bandpass', 300, 2], sweep: 4000 }); [72, 76, 79, 84].forEach(function (m, i) { v('sine', mtof(m), 1.4, 0.05, { at: i * 0.15, attack: 0.3, release: 0.8, vib: [7, 0.02] }); }); break;
       case 'handbell': [0, 0.5, 1].forEach(function (d, i) { v('sine', mtof(88), 1.6, 0.12 - i * 0.03, { at: d, pluck: 2 }); v('sine', mtof(88) * 2.4, 0.6, 0.04, { at: d, pluck: 0.8 }); }); break;
       case 'whirr': v('sawtooth', 180, 1.6, 0.03, { glide: 420, attack: 0.3, release: 0.4, filter: ['lowpass', 1200] }); n(1.4, 0.05, { filter: ['bandpass', 900, 2] }); break;
+      case 'fanfare':
+        var fan = [[67, 0, 0.18], [72, 0.2, 0.18], [74, 0.4, 0.18], [79, 0.6, 1.1], [76, 1.8, 0.35], [74, 2.2, 0.18], [72, 2.4, 0.18], [79, 2.6, 0.9], [84, 3.6, 1.6]];
+        fan.forEach(function (n) { v('sawtooth', mtof(n[0]), n[2], 0.09, { at: n[1], attack: 0.03, release: 0.2, filter: ['lowpass', 2600, 1.4], vib: [5.5, 0.004, 0.2] }); v('square', mtof(n[0] - 12), n[2], 0.05, { at: n[1], attack: 0.03, release: 0.2, filter: ['lowpass', 1400] }); });
+        [[55, 0.6, 1.2], [60, 2.6, 0.9], [55, 3.6, 1.6]].forEach(function (n) { v('triangle', mtof(n[0] - 12), n[2], 0.18, { at: n[1], attack: 0.02, release: 0.3 }); });
+        [0, 0.6, 1.8, 2.6, 3.6].forEach(function (d) { n(0.4, 0.12, { at: d, filter: ['highpass', 5000] }); });
+        break;
       case 'chime': [79, 83, 86].forEach(function (m, i) { v('sine', mtof(m), 0.4, 0.06, { at: i * 0.12, pluck: 1 }); }); break;
       case 'tooth': v('square', 900, 0.03, 0.06, { pluck: 0.05, filter: ['bandpass', 1200, 3] }); break;
       case 'clank': v('square', 220, 0.05, 0.08, { pluck: 0.12, filter: ['bandpass', 1500, 6] }); v('square', 330, 0.05, 0.06, { pluck: 0.1, at: 0.05, filter: ['bandpass', 2400, 6] }); break;
@@ -2409,6 +2454,27 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Could you not just un-catalogue one rope?', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'One rope? And break the numbering?'], ['', 'He looks at you as if you have suggested setting fire to a library.']] }
       ] } };
     },  };
+  function showIntro(done) {
+    var c = $('crawl'), timers = [], finished = false;
+    c.hidden = false; busy = true;
+    function finish() {
+      if (finished) return; finished = true;
+      timers.forEach(clearTimeout); c.hidden = true; busy = false;
+      if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4);
+      done();
+    }
+    $('crawlSkip').onclick = function (e) { e.stopPropagation(); audioInit(); finish(); };
+    $('crawlGo').onclick = function (e) {
+      e.stopPropagation(); audioInit();
+      if (musicBus) musicBus.gain.setTargetAtTime(0, AC.currentTime, 0.05);
+      $('crawlStart').hidden = true;
+      if (reduce) { $('crawlText').classList.add('go'); return; }
+      $('crawlFar').classList.add('go');
+      timers.push(setTimeout(function () { sfx('fanfare'); $('crawlTitle').classList.add('go'); }, 5600));
+      timers.push(setTimeout(function () { $('crawlText').classList.add('go'); }, 7200));
+      timers.push(setTimeout(finish, 7200 + 46000));
+    };
+  }
   /* ---------- game state ---------- */
   var state;
   function freshState() {
@@ -3442,7 +3508,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }, 2400);
   }
 
-  restart();
+  state = freshState(); resetSheep(); renderInv(); setScene('square');
+  showIntro(restart);
   (function loop(t) { frame(t || 0); requestAnimationFrame(loop); })(0);
 })();
 </script>
