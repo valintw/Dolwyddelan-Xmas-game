@@ -22,7 +22,7 @@ Open `index.html` in a browser. Everything (art, music, sound effects) is in tha
 
 ## Score table
 
-Finished games can post their score to a Google Sheet. Posting is optional: the credits offer a button, and nothing is sent unless the player presses it.
+Scores go to a Google Sheet, and only for players who choose it. On the start screen, ticking **Show my progress on the village score table** puts the player on the table and updates their row as they move between scenes (at most every 20 seconds), marking it finished at the end. Players who don't tick it are offered a button in the credits instead. Nothing is sent otherwise.
 
 Setting it up (about five minutes, once):
 
@@ -32,7 +32,7 @@ Setting it up (about five minutes, once):
 4. Copy the **Web app URL** (it ends in `/exec`).
 5. In `index.html`, find `var SCORES_URL = '';` and paste the address between the quotes.
 
-The first score creates a **Scores** tab with the columns When, Name, Score, Difficulty, Minutes, Hints and Hide. To take a score off the public table, type anything in its Hide cell, or delete the row.
+The first score creates a **Scores** tab with the columns When, Name, Score, Difficulty, Minutes, Hints, Hide, Run, Status and Scene. Each game is one row: Run identifies it, Status is *playing* or *finished*, and Scene is where an unfinished player last was. The public table shows unfinished games that have gone quiet for a day as *Wandered off*. To take a score off the public table, type anything in its Hide cell, or delete the row.
 
 If you change `Code.gs` later, use **Deploy → Manage deployments → Edit → New version** so the address stays the same.
 

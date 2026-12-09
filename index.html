@@ -131,6 +131,12 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
 #scoresBtn[hidden] { display: none !important; }
 .mg .final-score { font-size: clamp(18px, 3.4vw, 24px); color: #ffd23f; }
 .goal[hidden], #hintBtn[hidden] { display: none !important; }
+.live-opt { justify-self: center; display: flex; gap: 8px; align-items: center; font-family: var(--font-display); font-size: 15px; color: #cfc8a0; cursor: pointer; }
+.live-opt[hidden] { display: none !important; }
+.live-opt input { width: 18px; height: 18px; accent-color: #ffd23f; }
+.crawl-start .live-msg { font-family: var(--font-body); font-size: 13px; color: #ff9f9f; min-height: 0; }
+table.board td.st { font-size: 12px; color: var(--muted); }
+table.board tr.you td.st { color: #1c1733; }
 .crawl-cont { justify-self: center; font-size: 15px; padding: 6px 16px; background: transparent; color: #ffd23f; border-color: #ffd23f; }
 .crawl-cont[hidden] { display: none !important; }
 .crawl-pro { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; padding: 0 12%; text-align: center; color: #cfc8a0; font-family: var(--font-display); font-size: clamp(14px, 2.8vw, 22px); line-height: 1.45; opacity: 0; }
@@ -225,7 +231,7 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
     <div class="intertitle" id="intertitle" hidden><div class="it-card"><div class="it-who" id="itWho"></div><div class="it-line" id="itLine"></div><div class="it-choices" id="itChoices"></div><div class="it-more" id="itMore"></div></div></div>
     <div class="crawl" id="crawl" hidden>
       <div class="stars"></div>
-      <div class="crawl-start" id="crawlStart"><label class="crawl-name" for="crawlName">What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name"><div class="diff" id="diff" role="radiogroup" aria-label="Difficulty"><button data-d="easy" role="radio">Easy</button><button data-d="medium" role="radio">Medium</button><button data-d="hard" role="radio">Hard</button></div><p class="diff-note" id="diffNote"></p><button class="bigbtn" id="crawlGo">Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p>Turn your sound on</p></div>
+      <div class="crawl-start" id="crawlStart"><label class="crawl-name" for="crawlName">What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name"><div class="diff" id="diff" role="radiogroup" aria-label="Difficulty"><button data-d="easy" role="radio">Easy</button><button data-d="medium" role="radio">Medium</button><button data-d="hard" role="radio">Hard</button></div><p class="diff-note" id="diffNote"></p><label class="live-opt" id="liveOpt" hidden><input type="checkbox" id="crawlLive"> Show my progress on the village score table</label><p class="live-msg" id="liveMsg"></p><button class="bigbtn" id="crawlGo">Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p>Turn your sound on</p></div>
       <div class="crawl-pro" id="crawlPro"><p>A man with too much time on his hands and a Claude subscription in his pocket decided to make a little game about his home village. This is the result of his efforts.</p><p>Neither historically nor geographically correct, with tenuous puzzles and an even more slender grip on reality.</p><p>Nevertheless, for your entertainment, just your entertainment, I present…</p><p class="pro-title">the 2026 Dolwyddelan Christmas adventure game.</p></div>
       <div class="crawl-far" id="crawlFar"><div>Not very long ago, in a village,<br>really not very far away either…</div></div>
       <div class="crawl-title" id="crawlTitle"><div><span>DOLWYDDELAN</span><small>A CHRISTMAS ADVENTURE</small></div></div>
@@ -2561,7 +2567,9 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
     pickDiff(difficulty);
     if (sv) { $('crawlCont').hidden = false; $('crawlCont').textContent = 'Continue as ' + (sv.name || 'you'); $('crawlGo').textContent = 'New game'; }
     function goFull() { if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return; try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.then) r.then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) {} }
-    function takeName() { goFull(); var v = ($('crawlName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20); playerName = v || 'You'; try { localStorage.setItem('dolwyddelanName', playerName); } catch (e) {} }
+    function liveOK() { if (!$('crawlLive').checked || ($('crawlName').value || '').trim()) { $('liveMsg').textContent = ''; return true; } $('liveMsg').textContent = 'Pop your name in to go on the score table.'; $('crawlName').focus(); return false; }
+    $('liveOpt').hidden = !SCORES_URL; try { $('crawlLive').checked = localStorage.getItem('dolwyddelanLive') === '1'; } catch (e) {}
+    function takeName() { liveOptIn = !!SCORES_URL && $('crawlLive').checked; try { localStorage.setItem('dolwyddelanLive', liveOptIn ? '1' : '0'); } catch (e) {} goFull(); var v = ($('crawlName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20); playerName = v || 'You'; try { localStorage.setItem('dolwyddelanName', playerName); } catch (e) {} }
     function finish() {
       if (finished) return; finished = true;
       timers.forEach(clearTimeout); c.hidden = true; busy = false;
@@ -2570,8 +2578,9 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
     }
     var crawling = false, raf = 0;
     $('crawlSkip').onclick = function (e) {
-      e.stopPropagation(); audioInit(); takeName();
-      if (!crawling) { finish(); return; }
+      e.stopPropagation(); audioInit();
+      if (!crawling) { if (!liveOK()) return; takeName(); finish(); return; }
+      takeName();
       if (finished || $('crawlSkip').disabled) return;
       $('crawlSkip').disabled = true; $('crawlSkip').style.visibility = 'hidden'; timers.forEach(clearTimeout);
       ['crawlPro', 'crawlFar', 'crawlTitle'].forEach(function (id) { $(id).classList.remove('go'); $(id).style.opacity = 0; });
@@ -2596,7 +2605,7 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
     $('crawlName').onclick = function (e) { e.stopPropagation(); };
     $('crawlCont').onclick = function (e) { e.stopPropagation(); audioInit(); goFull(); finished = true; c.hidden = true; busy = false; if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4); resume(sv); };
     $('crawlGo').onclick = function (e) {
-      e.stopPropagation(); audioInit(); takeName(); clearSave();
+      e.stopPropagation(); audioInit(); if (!liveOK()) return; takeName(); clearSave();
       if (musicBus) musicBus.gain.setTargetAtTime(0, AC.currentTime, 0.05);
       $('crawlStart').hidden = true; crawling = true;
       if (reduce) { for (var i = 0; i < RAMBLE.length; i++) { var p = document.createElement('p'); p.textContent = ramble(i); $('crawlText').appendChild(p); } return; }
@@ -2653,28 +2662,55 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
   function boardFetch(opts) {
     var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
     if (ctl) opts.signal = ctl.signal;
-    return fetch(SCORES_URL + (opts.method === 'POST' ? '' : (SCORES_URL.indexOf('?') < 0 ? '?' : '&') + 'top=1'), opts)
+    return fetch(SCORES_URL + (opts.method === 'POST' ? '' : (SCORES_URL.indexOf('?') < 0 ? '?' : '&') + 'top=1' + (opts.run ? '&run=' + encodeURIComponent(opts.run) : '')), opts)
       .then(function (r) { clearTimeout(t); return r.json(); })
       .then(function (d) { if (!d || !d.ok) throw new Error((d && d.error) || 'The score table did not answer properly.'); return d; },
             function (e) { clearTimeout(t); throw e; });
   }
-  function postScore(r) { return boardFetch({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name: r.name, score: r.score, diff: r.diff, ms: r.ms, hints: r.hints }) }); }
+  var liveOptIn = false, liveLast = 0, liveTimer = 0;
+  function newRun() { var a = new Uint8Array(8); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.random() * 256; }); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function scoreBody(r) { return JSON.stringify({ run: r.run, name: r.name, score: r.score, diff: r.diff, ms: r.ms, hints: r.hints, done: !!r.done, scene: r.scene || '' }); }
+  function postScore(r) { return boardFetch({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: scoreBody(r) }); }
+  function liveNow() { return { run: state.runId, name: playerName, score: state.score || 0, diff: state.diff || 'medium', ms: state.playMs || 0, hints: state.hintsUsed || 0, scene: (SCENES[state.scene] || {}).label || '' }; }
+  // Players who opted in update their row as they move between scenes, at most every 20 seconds.
+  function liveSync() {
+    if (!SCORES_URL || !saving || !state || !state.live || state.finale || !state.runId) return;
+    clearTimeout(liveTimer);
+    var wait = Math.max(1500, liveLast + 20000 - Date.now());
+    liveTimer = setTimeout(function () { liveTimer = 0; if (!state.live || state.finale) return; liveLast = Date.now(); postScore(liveNow()).catch(function () {}); }, wait);
+  }
+  // If they close the tab with an update still waiting, send it on the way out.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'hidden' || !liveTimer || !navigator.sendBeacon) return;
+    clearTimeout(liveTimer); liveTimer = 0; liveLast = Date.now();
+    try { navigator.sendBeacon(SCORES_URL, new Blob([scoreBody(liveNow())], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
+  });
   function boardHTML(list, mine) {
     if (!list.length) return '<p class="board-note">No scores yet. Be the first!</p>';
     var marked = false;
-    return '<div class="board-wrap"><table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">Score</th><th>Level</th><th class="n">Time</th></tr></thead><tbody>' +
+    return '<div class="board-wrap"><table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">Score</th><th>Level</th><th class="n">Time</th><th></th></tr></thead><tbody>' +
       list.map(function (x, i) {
-        var you = !marked && mine && x.name === mine.name && x.score === mine.score && x.diff === mine.diff; if (you) marked = true;
-        return '<tr' + (you ? ' class="you"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td class="n">' + x.score + '</td><td>' + esc((DIFFS[x.diff] || { label: x.diff }).label) + '</td><td class="n">' + x.minutes + ' min</td></tr>';
+        var you = !marked && !!x.you; if (you) marked = true;
+        return '<tr' + (you ? ' class="you"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td class="n">' + x.score + '</td><td>' + esc((DIFFS[x.diff] || { label: x.diff }).label) + '</td><td class="n">' + x.minutes + ' min</td><td class="st">' + ({ playing: 'Still playing', wandered: 'Wandered off', finished: 'Finished' }[x.status] || '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   function loadBoard(box, mine) {
     box.innerHTML = '<p class="board-note">Fetching the village table…</p>';
-    boardFetch({ method: 'GET' }).then(function (d) { box.innerHTML = boardHTML(d.scores || [], mine); },
+    boardFetch({ method: 'GET', run: mine && mine.run }).then(function (d) { box.innerHTML = boardHTML(d.scores || [], mine); },
       function () { box.innerHTML = '<p class="board-note">Could not reach the score table just now. The village wifi, probably.</p>'; });
   }
   function boardPostUI(box) {
     if (!SCORES_URL || !lastResult) { box.innerHTML = ''; return; }
+    if (lastResult.live) {
+      box.innerHTML = '<p class="board-msg" id="boardMsg">Putting your final score on the village table…</p><div id="boardTable" style="width:100%"></div>';
+      var fin = Object.assign({}, lastResult, { done: true });
+      var tries = 0;
+      (function send() {
+        postScore(fin).then(function () { $('boardMsg').textContent = 'Your final score is on the village table. Diolch!'; loadBoard($('boardTable'), fin); },
+          function () { if (++tries < 3) return setTimeout(send, 3000); $('boardMsg').textContent = 'Could not reach the score table just now. Your last update before the finale is still on it.'; loadBoard($('boardTable'), fin); });
+      })();
+      return;
+    }
     var named = lastResult.name && lastResult.name !== 'You';
     box.innerHTML = (named ? '' : '<input id="boardName" maxlength="20" placeholder="Your name for the table" autocomplete="off">') +
       '<button class="bigbtn" id="boardGo" style="font-size:17px;padding:10px 22px">Put my score on the village table</button>' +
@@ -2683,7 +2719,7 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
     $('boardGo').onclick = function () {
       var nm = named ? lastResult.name : ($('boardName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
       if (!nm) { $('boardMsg').textContent = 'Pop a name in first.'; $('boardName').focus(); return; }
-      var r = Object.assign({}, lastResult, { name: nm });
+      var r = Object.assign({}, lastResult, { name: nm, run: newRun(), done: true });
       this.disabled = true; $('boardMsg').textContent = 'Sending…';
       postScore(r).then(function () {
         $('boardGo').remove(); var inp = $('boardName'); if (inp) inp.remove();
@@ -2758,7 +2794,7 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
     return { act: 1, scene: 'square', inv: [], sel: null, metUrien: false, pint: false, sheepPenned: false, jarGiven: false, sawChurch: false,
       engineRide: false, metGethin: false, slate: false, innkeeperBusy: false, innClosed: false, boathook: false, starfishPiece: false,
       starMade: false, starHidden: false, trainArrived: false, flaskGot: false, crowbar: false, star: false, metResident: false,
-      turkey: false, power: false, starOn: false, finale: false, era: 'today', lit: false, diff: difficulty, score: 0, seen: {}, visited: {}, playMs: 0, stuckMs: 0, hintsUsed: 0 };
+      turkey: false, power: false, starOn: false, finale: false, era: 'today', lit: false, diff: difficulty, runId: newRun(), live: liveOptIn, score: 0, seen: {}, visited: {}, playMs: 0, stuckMs: 0, hintsUsed: 0 };
   }
 
   var ITEMS = {
@@ -2899,6 +2935,7 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
     updateMusic();
     sawScene(id);
     saveGame();
+    liveSync();
   }
   function redraw() { setup(g); g.clearRect(0, 0, W, H); SCENES[state.scene].draw(); }
 
@@ -3299,7 +3336,8 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
   }
   function credits() {
     addPoints(250);
-    lastResult = { name: playerName, score: state.score || 0, diff: (state.diff || 'medium'), ms: state.playMs || 0, hints: state.hintsUsed || 0 };
+    clearTimeout(liveTimer); liveTimer = 0;
+    lastResult = { name: playerName, score: state.score || 0, diff: (state.diff || 'medium'), ms: state.playMs || 0, hints: state.hintsUsed || 0, run: state.runId, live: !!state.live };
     clearSave();
     var mg = $('mg');
     mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + lastResult.score + ' points · ' + DIFFS[lastResult.diff].label + ' · ' + fmtTime(lastResult.ms) + (lastResult.hints ? ' · ' + lastResult.hints + ' hint' + (lastResult.hints > 1 ? 's' : '') : ' · no hints') + '</p><div class="board-post" id="boardPost"></div><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring ' + (playerName === 'You' ? '' : esc(playerName) + ' as the time traveller, with ') + 'Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
