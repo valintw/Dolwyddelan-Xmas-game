@@ -2649,7 +2649,7 @@ table.board tr.you td { color: #1c1733; background: var(--accent); }
   var difficulty = 'medium', lastResult = null;
   /* Score table. Paste the web app address from the Apps Script deployment
      (it ends in /exec) between the quotes. Leave it empty to switch the table off. */
-  var SCORES_URL = '';
+  var SCORES_URL = 'https://script.google.com/macros/s/AKfycbwOZlO_vM-oNn4E6pbOva09qifPOnhpbML6LIdyNS1tqMc-u3QXO4WosC-mLFTSKbGB/exec';
   function boardFetch(opts) {
     var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
     if (ctl) opts.signal = ctl.signal;
