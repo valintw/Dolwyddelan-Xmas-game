@@ -32,11 +32,24 @@ Setting it up (about five minutes, once):
 4. Copy the **Web app URL** (it ends in `/exec`).
 5. In `index.html`, find `var SCORES_URL = '';` and paste the address between the quotes.
 
-The first score creates a **Scores** tab with the columns When, Name, Score, Difficulty, Minutes, Hints, Hide, Run, Status and Scene. Each game is one row: Run identifies it, Status is *playing* or *finished*, and Scene is where an unfinished player last was. The public table shows unfinished games that have gone quiet for a day as *Wandered off*. To take a score off the public table, type anything in its Hide cell, or delete the row.
+The first score creates a **Scores** tab with the columns When, Name, Score, Difficulty, Minutes, Hints, Hide, Run, Status, Scene and Language. Each game is one row: Run identifies it, Status is *playing* or *finished*, Scene is where an unfinished player last was, and Language is English or Cymraeg. (After updating `Code.gs`, use **Deploy → Manage deployments → edit → Version: New version** so the live web app picks it up. The address stays the same. An older sheet gains the new column by itself.) The public table shows unfinished games that have gone quiet for a day as *Wandered off*. To take a score off the public table, type anything in its Hide cell, or delete the row.
 
 If you change `Code.gs` later, use **Deploy → Manage deployments → Edit → New version** so the address stays the same.
 
 Scores are worked out in the player's browser, so the table runs on trust. The script refuses blank names, unknown difficulties and impossible scores, and stops names being read as formulas, but someone determined could still post a made-up score. Hide or delete it if so.
+
+## Welsh version
+
+All the wording players see, including words painted on signs in the pictures, is in `lang/strings.csv`: one row per line, with columns English, Welsh, Where (who says it, or where it appears) and Notes. About 1,600 rows.
+
+1. **Translate.** Open `lang/strings.csv` in Google Sheets or Excel and fill in the Welsh column. Leave a row blank to keep the English. Keep anything in `{curly brackets}` exactly as it is (the game fills in the player's name, a score and so on) and keep `<b>` tags around the same words. The Notes column says when a row has these. Text that is already Welsh, such as bilingual signs, can be left blank. Download it again as CSV with the same name.
+2. **Check and copy in.** From `tools/i18n`, run `npm install` once, then `node import-welsh.js`. It reports how much is done, and lists any row it left out because a `{placeholder}` or tag was lost (those show in English until fixed). `node import-welsh.js --check` only checks.
+3. **Try it.** Open the game with `?lang=cy` on the end of the address. The Cymraeg / English choice then shows on the start screen.
+4. **Switch it on for everyone.** Run `node import-welsh.js --ready`. Every player then sees the choice, it is remembered, and the score table records which language each game was played in.
+
+If the game's wording changes later, run `node extract-strings.js` from `tools/i18n`. It rewrites `lang/strings.csv` with the new lines added and keeps every Welsh translation that still matches. Translations whose English has gone are moved to `lang/unused-translations.csv`, so nothing is lost.
+
+To find English that slips past the translation, add `?lang=xx` to the address: every translatable line is shown inside «these marks», so anything without them has been missed.
 
 ## Files
 
@@ -46,6 +59,8 @@ Scores are worked out in the player's browser, so the table runs on trust. The s
 - `tools/playthrough-test.js`: plays the whole game start to finish in a headless browser (Playwright) to check nothing is broken. Run from the `tools` folder with `node playthrough-test.js`.
 - `tools/phone-playthrough-test.js`: the same, on an emulated iPhone held sideways.
 - `tools/save-test.js`: checks saving and Continue.
+- `lang/strings.csv`: every line in the game, for translating.
+- `tools/i18n/extract-strings.js` and `tools/i18n/import-welsh.js`: build the list of lines, and put the Welsh back into the game.
 - `tools/score-table-test.js`: checks the score table against a stand-in for Google that runs `leaderboard/Code.gs`. Run from the `tools` folder with `node score-table-test.js`.
 
 ## Still to do

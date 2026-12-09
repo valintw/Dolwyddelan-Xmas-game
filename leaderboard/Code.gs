@@ -6,7 +6,7 @@
  * scores here and reads back the top of the table.
  *
  * The sheet gets a "Scores" tab with these columns:
- *   When | Name | Score | Difficulty | Minutes | Hints | Hide | Run | Status | Scene
+ *   When | Name | Score | Difficulty | Minutes | Hints | Hide | Run | Status | Scene | Language
  * Each game has its own Run id. Players who opt in update their row as they
  * go, so one game is one row. To hide a score from the public table, type
  * anything in its Hide cell. Deleting the row works too.
@@ -16,8 +16,8 @@
  */
 
 var SHEET_NAME = 'Scores';
-var HEADERS = ['When', 'Name', 'Score', 'Difficulty', 'Minutes', 'Hints', 'Hide', 'Run', 'Status', 'Scene'];
-var COL = { when: 1, name: 2, score: 3, diff: 4, minutes: 5, hints: 6, hide: 7, run: 8, status: 9, scene: 10 };
+var HEADERS = ['When', 'Name', 'Score', 'Difficulty', 'Minutes', 'Hints', 'Hide', 'Run', 'Status', 'Scene', 'Language'];
+var COL = { when: 1, name: 2, score: 3, diff: 4, minutes: 5, hints: 6, hide: 7, run: 8, status: 9, scene: 10, lang: 11 };
 var DIFFICULTIES = ['easy', 'medium', 'hard'];
 var MAX_SCORE = 50000;   // well above a full game on Hard
 var MAX_NAME = 20;
@@ -54,7 +54,7 @@ function cleanText_(raw, max) {
 }
 
 /**
- * The game posts { run, name, score, diff, ms, hints, done, scene } as JSON.
+ * The game posts { run, name, score, diff, ms, hints, done, scene, lang } as JSON.
  * A known run id updates that game's row; a new one adds a row.
  */
 function doPost(e) {
@@ -74,6 +74,7 @@ function doPost(e) {
   var run = String(data.run || '');
   var done = data.done === true;
   var scene = cleanText_(data.scene, 60);
+  var lang = data.lang === 'cy' ? 'Cymraeg' : 'English';
 
   if (!name || name === 'You') return json_({ ok: false, error: 'Please give a name.' });
   if (DIFFICULTIES.indexOf(diff) < 0) return json_({ ok: false, error: 'Unknown difficulty.' });
@@ -82,7 +83,7 @@ function doPost(e) {
   if (!/^[a-z0-9]{8,32}$/.test(run)) run = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
   if (!(hints >= 0 && hints < 1000)) hints = 0;
 
-  var row = [new Date(), name, score, diff, Math.max(1, Math.round(ms / 60000)), hints, '', run, done ? 'finished' : 'playing', done ? '' : scene];
+  var row = [new Date(), name, score, diff, Math.max(1, Math.round(ms / 60000)), hints, '', run, done ? 'finished' : 'playing', done ? '' : scene, lang];
 
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);

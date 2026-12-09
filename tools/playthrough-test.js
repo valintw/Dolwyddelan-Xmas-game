@@ -44,6 +44,8 @@ const { chromium } = require('playwright');
   await W(5800); await drain(); await W(2800); await drain(); await pick('Hop on!'); await drain(); await W(3500); await drain(); await log('pete ride');
   await W(400); await drain(); await W(3300); await drain(); await log('turkey');
   await item('turkey'); await tap(110, 136); await drain(); await map(); await tap(232, 130); await drain(); await log('school'); await shot('sch1.png'); await tap(160, 120); await drain(); await log('kitchen'); await tap(116, 135); await drain(); await pick('Could I borrow that extension reel?'); await drain(); await pick('By the window?'); await drain(); await pick('Exactly where it was this morning?'); await drain(); await shot('sch2.png'); await map(); await tap(80, 28); await drain(); await item('Extension reel'); await tap(110, 136); await drain(); await log('power'); await item('giblets'); await tap(240, 128); await drain(); await item('starfish star'); await tap(240, 128); await drain(); await W(1500); await drain(); await W(800);
+  // The celebration plays out before the credits: keep reading until they appear.
+  for (let w = 0; w < 80 && !(await p.$('.final-score')); w++) { const it = await p.$eval('#intertitle', e => !e.hidden); await p.click(it ? '#intertitle' : '#dialogue', { timeout: 1000 }).catch(() => {}); await W(500); }
   await shot('e8.png'); await log('end');
   console.log('credits:', !(await p.$eval('#overlay', e => e.hidden)), 'inv:', await p.$eval('#inv', e => e.textContent));
   console.log('final score:', await p.$eval('.final-score', e => e.textContent).catch(() => 'MISSING'), '| help visible:', await p.isVisible('#goal'), await p.isVisible('#hintBtn'));

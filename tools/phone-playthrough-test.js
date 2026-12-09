@@ -14,8 +14,8 @@ const { chromium } = require('playwright');
   const scene = () => p.$eval('#sceneName', e => e.textContent);
   const goal = () => p.$eval('#goal', e => e.textContent);
   const pick = async (t) => { await p.click(`#choices button:has-text("${t}"), #itChoices button:has-text("${t}")`); await W(150); };
-  const item = async (t) => { if (!(await p.$eval('#sheet', e => e.classList.contains('open')))) { await p.click('#grab'); await W(400); } await p.click(`#inv button:has-text("${t}")`); await W(600); };
-  const map = async () => { if (!(await p.$eval('#sheet', e => e.classList.contains('open')))) { await p.click('#grab'); await W(400); } await p.click('#mapBtn'); await W(200); };
+  const item = async (t) => { for (let k = 0; k < 4 && !(await p.$eval('#sheet', e => e.classList.contains('open'))); k++) { await p.click('#grab'); await W(900); } await p.click(`#inv button:has-text("${t}")`); await W(600); };
+  const map = async () => { for (let k = 0; k < 4 && !(await p.$eval('#sheet', e => e.classList.contains('open'))); k++) { await p.click('#grab'); await W(900); } await p.click('#mapBtn'); await W(200); };
   const shot = async (n) => { await cv.screenshot({ path: n }); };
   const croc = async () => { for (let r = 0; r < 14; r++) { if (await p.$eval('#overlay', e => e.hidden)) return; const again = await p.$('#mgMsg button'); if (again) { await again.click(); await W(200); continue; } const msg = await p.$eval('#mgMsg', e => e.textContent); const t = await p.$('.tooth:not(.pressed)'); if (t && msg.includes('turn')) await t.click(); await W(1500); } };
   const duel = async () => { for (let r = 0; r < 40; r++) { if (await p.$eval('#overlay', e => e.hidden)) return; const opt = await p.$('#duelOpts button'); if (opt) { await opt.click(); await W(1600); continue; } const msg = await p.$eval('#mgMsg', e => e.textContent); const t = await p.$('.tooth:not(.pressed)'); if (t && msg.includes('Your turn')) { await t.click(); } await W(1300); } };
@@ -44,6 +44,8 @@ const { chromium } = require('playwright');
   await W(5800); await drain(); await W(2800); await drain(); await pick('Hop on!'); await drain(); await W(3500); await drain(); await log('pete ride');
   await W(400); await drain(); await W(3300); await drain(); await log('turkey');
   await item('turkey'); await tap(110, 136); await drain(); await map(); await tap(232, 130); await drain(); await log('school'); await shot('sch1.png'); await tap(160, 120); await drain(); await log('kitchen'); await tap(116, 135); await drain(); await pick('Could I borrow that extension reel?'); await drain(); await pick('By the window?'); await drain(); await pick('Exactly where it was this morning?'); await drain(); await shot('sch2.png'); await map(); await tap(80, 28); await drain(); await item('Extension reel'); await tap(110, 136); await drain(); await log('power'); await item('giblets'); await tap(240, 128); await drain(); await item('starfish star'); await tap(240, 128); await drain(); await W(1500); await drain(); await W(800);
+  // The celebration plays out before the credits: keep reading until they appear.
+  for (let w = 0; w < 80 && !(await p.$('.final-score')); w++) { const it = await p.$eval('#intertitle', e => !e.hidden); await p.click(it ? '#intertitle' : '#dialogue', { timeout: 1000 }).catch(() => {}); await W(500); }
   await shot('e8.png'); await log('end');
   console.log('credits:', !(await p.$eval('#overlay', e => e.hidden)), 'inv:', await p.$eval('#inv', e => e.textContent));
   console.log('errors:', errs);

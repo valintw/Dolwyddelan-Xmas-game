@@ -87,6 +87,15 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .intertitle.caption { place-items: end center; background: none; padding: 0 6% 3%; }
 .intertitle.caption .it-card { padding: 8px 16px; max-width: 520px; }
 .intertitle.caption .it-line { font-size: clamp(14px, 2.6vw, 20px); }
+/* During the scene outside the Old Fish the action is low in the picture, so captions go up top and stay small. */
+.intertitle.caption.top { place-items: start center; padding: 1.5% 16% 0; }
+.intertitle.caption.top .it-card { padding: 4px 14px; outline-offset: -5px; }
+.intertitle.caption.top .it-who { font-size: clamp(10px, 1.6vw, 14px); margin-bottom: 0; }
+.intertitle.caption.top .it-line { font-size: clamp(12px, 2vw, 18px); }
+.intertitle.caption.top .it-more { display: none; }
+.intertitle.modern .it-card { background: rgba(18, 20, 46, 0.9); color: #fff; border: none; outline: none; border-radius: 14px; font-family: var(--font-display); }
+.intertitle.modern .it-who { font-variant: normal; letter-spacing: 0; color: #ffd23f; }
+.stage:has(.intertitle.top:not([hidden])) .scene-name, .stage:has(.intertitle.top:not([hidden])) .score { visibility: hidden; }
 .jaw .gear { transform-box: fill-box; transform-origin: center; animation: spin 5s linear infinite; }
 .jaw .gear.rev { animation-direction: reverse; animation-duration: 3.4s; }
 .jaw .piston { animation: pump 0.7s ease-in-out infinite alternate; }
@@ -108,7 +117,10 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .crawl-start[hidden] { display: none !important; }
 .crawl-name { font-family: var(--font-display); font-size: clamp(14px, 2.6vw, 20px); color: #cfc8a0; }
 #crawlName { justify-self: center; width: min(260px, 70vw); font: 600 18px Inter, system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; border: 2px solid #ffd23f; background: #111; color: #ffd23f; text-align: center; }
-.diff { display: flex; gap: 6px; justify-content: center; }
+.diff, .langs { display: flex; gap: 6px; justify-content: center; }
+.langs[hidden] { display: none; }
+.langs button { font-size: 14px; padding: 3px 12px; background: transparent; color: #cfc8a0; border-color: #555; }
+.langs button[aria-checked="true"] { background: #cfc8a0; color: #1c1733; border-color: #cfc8a0; }
 .diff button { font-size: 15px; padding: 5px 14px; background: transparent; color: #cfc8a0; border-color: #555; }
 .diff button[aria-checked="true"] { background: #ffd23f; color: #1c1733; border-color: #ffd23f; }
 .crawl-start .diff-note { font-family: var(--font-body); font-size: 13px; color: #9a9478; max-width: 34ch; margin: 0 auto; min-height: 2.8em; }
@@ -218,12 +230,12 @@ table.board tr.you td.st { color: #1c1733; }
 
 <div class="wrap">
   <header>
-    <h1>Dolwyddelan Christmas Demo</h1>
-    <span class="tag">Second draft · English only for now</span>
+    <h1 data-i18n>Dolwyddelan Christmas Demo</h1>
+    <span class="tag" data-i18n>Second draft · English only for now</span>
   </header>
 
   <div class="stage" id="stage">
-    <canvas id="scene" role="img" aria-label="Game scene"></canvas>
+    <canvas id="scene" role="img" aria-label="Game scene" data-i18n-attr="aria-label"></canvas>
     <div class="score" id="score" aria-live="off">★ 0</div>
     <div class="toast" id="toast" role="status"></div>
     <div class="scene-name" id="sceneName">Y Sgwâr · The Square</div>
@@ -231,26 +243,26 @@ table.board tr.you td.st { color: #1c1733; }
     <div class="intertitle" id="intertitle" hidden><div class="it-card"><div class="it-who" id="itWho"></div><div class="it-line" id="itLine"></div><div class="it-choices" id="itChoices"></div><div class="it-more" id="itMore"></div></div></div>
     <div class="crawl" id="crawl" hidden>
       <div class="stars"></div>
-      <div class="crawl-start" id="crawlStart"><label class="crawl-name" for="crawlName">What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name"><div class="diff" id="diff" role="radiogroup" aria-label="Difficulty"><button data-d="easy" role="radio">Easy</button><button data-d="medium" role="radio">Medium</button><button data-d="hard" role="radio">Hard</button></div><p class="diff-note" id="diffNote"></p><label class="live-opt" id="liveOpt" hidden><input type="checkbox" id="crawlLive"> Show my progress on the village score table</label><p class="live-msg" id="liveMsg"></p><button class="bigbtn" id="crawlGo">Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p>Turn your sound on</p></div>
-      <div class="crawl-pro" id="crawlPro"><p>A man with too much time on his hands and a Claude subscription in his pocket decided to make a little game about his home village. This is the result of his efforts.</p><p>Neither historically nor geographically correct, with tenuous puzzles and an even more slender grip on reality.</p><p>Nevertheless, for your entertainment, just your entertainment, I present…</p><p class="pro-title">the 2026 Dolwyddelan Christmas adventure game.</p></div>
-      <div class="crawl-far" id="crawlFar"><div>Not very long ago, in a village,<br>really not very far away either…</div></div>
-      <div class="crawl-title" id="crawlTitle"><div><span>DOLWYDDELAN</span><small>A CHRISTMAS ADVENTURE</small></div></div>
+      <div class="crawl-start" id="crawlStart"><div class="langs" id="langs" role="radiogroup" aria-label="Language / Iaith" hidden><button data-l="cy" lang="cy" role="radio">Cymraeg</button><button data-l="en" lang="en" role="radio">English</button></div><label class="crawl-name" for="crawlName" data-i18n>What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name" data-i18n-attr="placeholder"><div class="diff" id="diff" role="radiogroup" aria-label="Difficulty" data-i18n-attr="aria-label"><button data-d="easy" role="radio" data-i18n>Easy</button><button data-d="medium" role="radio" data-i18n>Medium</button><button data-d="hard" role="radio" data-i18n>Hard</button></div><p class="diff-note" id="diffNote"></p><label class="live-opt" id="liveOpt" hidden><input type="checkbox" id="crawlLive"> <span data-i18n>Show my progress on the village score table</span></label><p class="live-msg" id="liveMsg"></p><button class="bigbtn" id="crawlGo" data-i18n>Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p data-i18n>Turn your sound on</p></div>
+      <div class="crawl-pro" id="crawlPro"><p data-i18n>A man with too much time on his hands and a Claude subscription in his pocket decided to make a little game about his home village. This is the result of his efforts.</p><p data-i18n>Neither historically nor geographically correct, with tenuous puzzles and an even more slender grip on reality.</p><p data-i18n>Nevertheless, for your entertainment, just your entertainment, I present…</p><p data-i18n class="pro-title">the 2026 Dolwyddelan Christmas adventure game.</p></div>
+      <div class="crawl-far" id="crawlFar"><div data-i18n>Not very long ago, in a village,<br>really not very far away either…</div></div>
+      <div class="crawl-title" id="crawlTitle"><div><span data-i18n>DOLWYDDELAN</span><small data-i18n>A CHRISTMAS ADVENTURE</small></div></div>
       <div class="crawl-view" id="crawlView"><div class="crawl-text" id="crawlText">
-        <h3>EPISODE XII</h3>
-        <h2>A NEW STAR</h2>
-        <p>It is a period of great unrest. The village Christmas tree has been moved, in order to fix the power.</p>
-        <p>It has not fixed the power.</p>
-        <p>With no lights and no star, SIÔN CORN is certain to fly straight past Dolwyddelan on Christmas Eve, leaving an entire village without presents, or a reason to have a second mince pie.</p>
-        <p>Meanwhile, deep inside Y GWYDYR, WILL has tapped his notorious Christmas cider, brewed from the apples of a mysterious tree in the churchyard.</p>
+        <h3 data-i18n>EPISODE XII</h3>
+        <h2 data-i18n>A NEW STAR</h2>
+        <p data-i18n>It is a period of great unrest. The village Christmas tree has been moved, in order to fix the power.</p>
+        <p data-i18n>It has not fixed the power.</p>
+        <p data-i18n>With no lights and no star, SIÔN CORN is certain to fly straight past Dolwyddelan on Christmas Eve, leaving an entire village without presents, or a reason to have a second mince pie.</p>
+        <p data-i18n>Meanwhile, deep inside Y GWYDYR, WILL has tapped his notorious Christmas cider, brewed from the apples of a mysterious tree in the churchyard.</p>
       </div></div>
-      <div class="crawl-wise" id="crawlWise">Wise choice.</div>
-      <button class="crawl-skip" id="crawlSkip">Skip intro</button>
+      <div class="crawl-wise" id="crawlWise" data-i18n>Wise choice.</div>
+      <button class="crawl-skip" id="crawlSkip" data-i18n>Skip intro</button>
     </div>
     <div class="overlay" id="overlay" hidden><div class="mg" id="mg"></div></div>
   </div>
 
   <div class="sheet" id="sheet">
-  <div class="grab" id="grab" role="button" tabindex="0" aria-label="Show or hide the controls"><span></span></div>
+  <div class="grab" id="grab" role="button" tabindex="0" aria-label="Show or hide the controls" data-i18n-attr="aria-label"><span></span></div>
   <div class="goal" id="goal"><b>Goal:</b> light the Christmas tree</div>
   <div class="status" id="status">Tap things in the picture to look, talk or pick them up.</div>
 
@@ -264,20 +276,66 @@ table.board tr.you td.st { color: #1c1733; }
   <div class="inv" id="inv"></div>
 
   <div class="controls">
-    <button id="mapBtn">Map</button>
-    <button id="soundBtn" aria-pressed="true" class="sel">Sound on</button>
-    <button id="hintBtn">Hint</button>
-    <button id="spotsBtn" aria-pressed="false">Show hotspots</button>
-    <button id="restartBtn">Start again</button>
-    <button id="scoresBtn" hidden>Score table</button>
+    <button id="mapBtn" data-i18n>Map</button>
+    <button id="soundBtn" aria-pressed="true" class="sel" data-i18n>Sound on</button>
+    <button id="hintBtn" data-i18n>Hint</button>
+    <button id="spotsBtn" aria-pressed="false" data-i18n>Show hotspots</button>
+    <button id="restartBtn" data-i18n>Start again</button>
+    <button id="scoresBtn" hidden data-i18n>Score table</button>
   </div>
-  <p class="note">Second draft of the working demo. The art, names and dialogue are drafts; the Welsh version comes later. Tap an item in your inventory to use it on something in the picture, or to drink it.</p>
+  <p data-i18n class="note">Second draft of the working demo. The art, names and dialogue are drafts; the Welsh version comes later. Tap an item in your inventory to use it on something in the picture, or to drink it.</p>
   </div>
-  <div class="rotate" id="rotate" hidden><div><div class="rot-phone"></div><p>Turn your phone sideways to play.</p><button id="rotateAnyway">Play upright anyway</button></div></div>
+  <div class="rotate" id="rotate" hidden><div><div class="rot-phone"></div><p data-i18n>Turn your phone sideways to play.</p><button id="rotateAnyway" data-i18n>Play upright anyway</button></div></div>
 </div>
 
+<script type="application/json" id="lang-cy">{}</script>
 <script>
 (function () {
+  /* ---------- languages ----------
+     Everything the player reads goes through T(). The key is the English text
+     itself; the Welsh lives in the lang-cy block above, which
+     tools/i18n/import-welsh.js fills in from lang/strings.csv. Anything not yet
+     translated falls back to English. */
+  var WELSH_READY = false;   // true shows the Cymraeg / English choice on the start screen
+  var DICTS = { en: {}, cy: {} }, LANG = 'en', LANG_ASKED = null;
+  try { DICTS.cy = JSON.parse(document.getElementById('lang-cy').textContent || '{}'); } catch (e) {}
+  (function () {
+    var q = LANG_ASKED = (location.search.match(/[?&]lang=(\w+)/) || [])[1], saved = null;
+    try { saved = localStorage.getItem('dolwyddelanLang'); } catch (e) {}
+    LANG = q || saved || 'en'; if (!DICTS[LANG] && LANG !== 'xx') LANG = 'en';   // xx: test language that marks every line
+  })();
+  var PLAIN = /^[\s\d.,:;+\-–—★%×\/()!?…'"‘’“”·→←]*$/;
+  function T(s) {
+    if (s == null || LANG === 'en') return s;
+    var k = String(s); if (PLAIN.test(k) || k.charAt(0) === '«') return k;
+    var d = DICTS[LANG] || {}; if (d[k]) return d[k];
+    return LANG === 'xx' ? '«' + k + '»' : k;
+  }
+  // T with {placeholders}: TF('Continue as {player}', { player: name })
+  function TF(s, vars) { return String(T(s)).replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; }); }
+  // Words painted on the canvas (signs, hover names, speech bubbles) are translated as they are drawn and measured.
+  (function () {
+    var P = CanvasRenderingContext2D.prototype, f = P.fillText, sT = P.strokeText, m = P.measureText;
+    P.fillText = function (t, x, y, w) { return w === undefined ? f.call(this, T(t), x, y) : f.call(this, T(t), x, y, w); };
+    P.strokeText = function (t, x, y, w) { return w === undefined ? sT.call(this, T(t), x, y) : sT.call(this, T(t), x, y, w); };
+    P.measureText = function (t) { return m.call(this, T(t)); };
+  })();
+  // Fixed text on the page: elements marked data-i18n keep their English in data-en.
+  function applyStatic() {
+    document.documentElement.lang = LANG === 'cy' ? 'cy' : 'en';
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+      if (el.dataset.en == null) el.dataset.en = el.innerHTML.trim();
+      el.innerHTML = T(el.dataset.en);
+    });
+    [].forEach.call(document.querySelectorAll('[data-i18n-attr]'), function (el) {
+      el.getAttribute('data-i18n-attr').split(',').forEach(function (a) {
+        var key = 'en' + a.replace(/-(\w)/g, function (m, c) { return c.toUpperCase(); }).replace(/^./, function (c) { return c.toUpperCase(); });
+        if (el.dataset[key] == null) el.dataset[key] = el.getAttribute(a) || '';
+        el.setAttribute(a, T(el.dataset[key]));
+      });
+    });
+  }
+  applyStatic();
   var W = 320, H = 180, S = 5;
   var cv = document.getElementById('scene');
   cv.width = W * S; cv.height = H * S;
@@ -1901,7 +1959,7 @@ table.board tr.you td.st { color: #1c1733; }
     poly(g, [[x - 2, y - 2.3], [x + 2, y - 2.3], [x, y + 1.5]]); fs(g, '#ffffff');
     g.fillStyle = INK; g.fillText(text, x, y - 4.8);
   }
-  function lineTo(who, text) { if (silent()) { itShow(who, text, '', true); $('speaker').textContent = ''; $('line').textContent = ''; $('more').textContent = 'Silent film'; return; } $('speaker').textContent = who; $('line').textContent = text; $('more').textContent = ''; }
+  function lineTo(who, text) { who = T(who); text = T(text); if (silent()) { itShow(who, text, '', true); $('speaker').textContent = ''; $('line').textContent = ''; $('more').textContent = T('Silent film'); return; } $('speaker').textContent = who; $('line').textContent = text; $('more').textContent = ''; }
 
   function playCutscene(done) {
     busy = true; setScene('innOutside');
@@ -2165,6 +2223,8 @@ table.board tr.you td.st { color: #1c1733; }
       case 'chuff': n(0.18, 0.18, { filter: ['lowpass', 900] }); break;
       case 'baa': v('sawtooth', 230, 0.9, 0.1, { attack: 0.05, release: 0.15, vib: [7, 0.03], filter: ['bandpass', 900, 3] }); v('sawtooth', 236, 0.9, 0.06, { attack: 0.05, release: 0.15, vib: [6.5, 0.03], filter: ['bandpass', 1400, 4] }); break;
       case 'hawk': v('sine', 2300, 0.5, 0.08, { glide: 1300, attack: 0.02, vib: [18, 0.02] }); v('sine', 2300, 0.5, 0.06, { glide: 1200, attack: 0.02, at: 0.6, vib: [18, 0.02] }); break;
+      case 'firework': n(0.5, 0.06, { filter: ['bandpass', 900, 2], sweep: 3200 }); n(0.5, 0.45, { filter: ['lowpass', 700], at: 0.5 }); for (var q = 0; q < 6; q++) n(0.04, 0.12, { filter: ['highpass', 3000], at: 0.65 + Math.random() * 0.5 }); break;
+      case 'cheer': n(1.8, 0.16, { filter: ['bandpass', 1100, 0.8] }); n(1.4, 0.08, { filter: ['bandpass', 2400, 1.5], at: 0.15 }); for (var q2 = 0; q2 < 5; q2++) v('triangle', 500 + Math.random() * 400, 0.35, 0.03, { at: Math.random() * 0.8, glide: 700 + Math.random() * 300 }); break;
       case 'sparkle': for (var j = 0; j < 8; j++) v('sine', mtof(84 + j * 2), 0.2, 0.05, { at: j * 0.06, pluck: 0.6 }); break;
       case 'powerup': v('sawtooth', 60, 0.8, 0.05, { glide: 120, filter: ['lowpass', 400], attack: 0.2 }); [67, 71, 74, 79].forEach(function (m, i) { v('triangle', mtof(m), 0.15, 0.08, { at: 0.5 + i * 0.08, pluck: 0.6 }); }); break;
       case 'sleigh': for (var q = 0; q < 24; q++) n(0.07, 0.07, { filter: ['bandpass', 6500 + Math.random() * 3000, 8], at: q * 0.11 + Math.random() * 0.03 }); [84, 88, 91].forEach(function (m, i) { v('sine', mtof(m), 0.3, 0.05, { at: 0.4 + i * 0.4, pluck: 1.2 }); }); break;
@@ -2587,12 +2647,15 @@ table.board tr.you td.st { color: #1c1733; }
     var c = $('crawl'), timers = [], finished = false, sv = loadSave();
     c.hidden = false; busy = true;
     if (playerName !== 'You') $('crawlName').value = playerName;
-    function pickDiff(d) { difficulty = d; try { localStorage.setItem('dolwyddelanDiff', d); } catch (e) {} [].forEach.call($('diff').children, function (b) { b.setAttribute('aria-checked', b.dataset.d === d); }); $('diffNote').textContent = DIFFS[d].note; }
+    function pickDiff(d) { difficulty = d; try { localStorage.setItem('dolwyddelanDiff', d); } catch (e) {} [].forEach.call($('diff').children, function (b) { b.setAttribute('aria-checked', b.dataset.d === d); }); $('diffNote').textContent = T(DIFFS[d].note); }
     [].forEach.call($('diff').children, function (b) { b.onclick = function (e) { e.stopPropagation(); pickDiff(b.dataset.d); }; });
     pickDiff(difficulty);
-    if (sv) { $('crawlCont').hidden = false; $('crawlCont').textContent = 'Continue as ' + (sv.name || 'you'); $('crawlGo').textContent = 'New game'; }
+    function showLangs() { [].forEach.call($('langs').children, function (b) { b.setAttribute('aria-checked', b.dataset.l === LANG); }); }
+    $('langs').hidden = !(WELSH_READY || LANG_ASKED || LANG !== 'en'); showLangs();
+    [].forEach.call($('langs').children, function (b) { b.onclick = function (e) { e.stopPropagation(); setLang(b.dataset.l); showLangs(); pickDiff(difficulty); liveOK.shown && liveOK(); if (sv) { $('crawlCont').textContent = TF('Continue as {player}', { player: sv.name && sv.name !== 'You' ? sv.name : T('you') }); $('crawlGo').textContent = T('New game'); } }; });
+    if (sv) { $('crawlCont').hidden = false; $('crawlCont').textContent = TF('Continue as {player}', { player: sv.name && sv.name !== 'You' ? sv.name : T('you') }); $('crawlGo').textContent = T('New game'); }
     function goFull() { if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return; try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.then) r.then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) {} }
-    function liveOK() { if (!$('crawlLive').checked || ($('crawlName').value || '').trim()) { $('liveMsg').textContent = ''; return true; } $('liveMsg').textContent = 'Pop your name in to go on the score table.'; $('crawlName').focus(); return false; }
+    function liveOK() { if (!$('crawlLive').checked || ($('crawlName').value || '').trim()) { $('liveMsg').textContent = ''; return true; } liveOK.shown = true; $('liveMsg').textContent = T('Pop your name in to go on the score table.'); $('crawlName').focus(); return false; }
     $('liveOpt').hidden = !SCORES_URL; try { $('crawlLive').checked = localStorage.getItem('dolwyddelanLive') === '1'; } catch (e) {}
     function takeName() { liveOptIn = !!SCORES_URL && $('crawlLive').checked; try { localStorage.setItem('dolwyddelanLive', liveOptIn ? '1' : '0'); } catch (e) {} goFull(); var v = ($('crawlName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20); playerName = v || 'You'; try { localStorage.setItem('dolwyddelanName', playerName); } catch (e) {} }
     function finish() {
@@ -2668,10 +2731,18 @@ table.board tr.you td.st { color: #1c1733; }
     'Nevertheless, the Fflecsi bus is much loved, much discussed, and has been seen in the village on at least three confirmed occasions.',
     'Are you still reading? Good. We now return to the knotweed, which has grown another foot while you were reading this.'
   ];
-  var AGAIN = ['As previously mentioned: ', 'To return to an earlier point: ', 'It bears repeating: ', 'Once more, for those at the back: '];
+  var AGAIN = ['As previously mentioned: {text}', 'To return to an earlier point: {text}', 'It bears repeating: {text}', 'Once more, for those at the back: {text}'];
+  /* Paragraphs that read oddly when repeated get their own repeat wording. */
+  var REPEAT = {
+    'At the same time, the village has returned to its favourite subject: Japanese knotweed.': 'The village has returned to its favourite subject: Japanese knotweed.',
+    'Meanwhile, the water main has burst again.': 'The water main has burst again.'
+  };
   function ramble(i) {
     var n = RAMBLE.length, lap = Math.floor(i / n);
-    return lap ? AGAIN[(lap - 1) % AGAIN.length] + RAMBLE[i % n].replace('At the same time, the', 'The').replace('Meanwhile, the', 'The') : RAMBLE[i];
+    if (!lap) return T(RAMBLE[i]);
+    var body = RAMBLE[i % n];
+    body = REPEAT[body] || body;
+    return TF(AGAIN[(lap - 1) % AGAIN.length], { text: T(body) });
   }
   /* ---------- score and help ---------- */
   var MIN = 60000;
@@ -2694,7 +2765,7 @@ table.board tr.you td.st { color: #1c1733; }
   }
   var liveOptIn = false, liveLast = 0, liveTimer = 0;
   function newRun() { var a = new Uint8Array(8); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.random() * 256; }); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
-  function scoreBody(r) { return JSON.stringify({ run: r.run, name: r.name, score: r.score, diff: r.diff, ms: r.ms, hints: r.hints, done: !!r.done, scene: r.scene || '' }); }
+  function scoreBody(r) { return JSON.stringify({ run: r.run, name: r.name, score: r.score, diff: r.diff, ms: r.ms, hints: r.hints, done: !!r.done, scene: r.scene || '', lang: LANG === 'cy' ? 'cy' : 'en' }); }
   function postScore(r) { return boardFetch({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: scoreBody(r) }); }
   function liveNow() { return { run: state.runId, name: playerName, score: state.score || 0, diff: state.diff || 'medium', ms: state.playMs || 0, hints: state.hintsUsed || 0, scene: (SCENES[state.scene] || {}).label || '' }; }
   // Players who opted in update their row as they move between scenes, at most every 20 seconds.
@@ -2711,53 +2782,53 @@ table.board tr.you td.st { color: #1c1733; }
     try { navigator.sendBeacon(SCORES_URL, new Blob([scoreBody(liveNow())], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
   });
   function boardHTML(list, mine) {
-    if (!list.length) return '<p class="board-note">No scores yet. Be the first!</p>';
+    if (!list.length) return '<p class="board-note">' + T('No scores yet. Be the first!') + '</p>';
     var marked = false;
-    return '<div class="board-wrap"><table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">Score</th><th>Level</th><th class="n">Time</th><th></th></tr></thead><tbody>' +
+    return '<div class="board-wrap"><table class="board"><thead><tr><th>#</th><th>' + T('Name') + '</th><th class="n">' + T('Score') + '</th><th>' + T('Level') + '</th><th class="n">' + T('Time') + '</th><th></th></tr></thead><tbody>' +
       list.map(function (x, i) {
         var you = !marked && !!x.you; if (you) marked = true;
-        return '<tr' + (you ? ' class="you"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td class="n">' + x.score + '</td><td>' + esc((DIFFS[x.diff] || { label: x.diff }).label) + '</td><td class="n">' + x.minutes + ' min</td><td class="st">' + ({ playing: 'Still playing', wandered: 'Wandered off', finished: 'Finished' }[x.status] || '') + '</td></tr>';
+        return '<tr' + (you ? ' class="you"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td class="n">' + x.score + '</td><td>' + esc(DIFFS[x.diff] ? T(DIFFS[x.diff].label) : x.diff) + '</td><td class="n">' + TF('{n} min', { n: x.minutes }) + '</td><td class="st">' + T({ playing: 'Still playing', wandered: 'Wandered off', finished: 'Finished' }[x.status] || '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   function loadBoard(box, mine) {
-    box.innerHTML = '<p class="board-note">Fetching the village table…</p>';
+    box.innerHTML = '<p class="board-note">' + T('Fetching the village table…') + '</p>';
     boardFetch({ method: 'GET', run: mine && mine.run }).then(function (d) { box.innerHTML = boardHTML(d.scores || [], mine); },
-      function () { box.innerHTML = '<p class="board-note">Could not reach the score table just now. The village wifi, probably.</p>'; });
+      function () { box.innerHTML = '<p class="board-note">' + T('Could not reach the score table just now. The village wifi, probably.') + '</p>'; });
   }
   function boardPostUI(box) {
     if (!SCORES_URL || !lastResult) { box.innerHTML = ''; return; }
     if (lastResult.live) {
-      box.innerHTML = '<p class="board-msg" id="boardMsg">Putting your final score on the village table…</p><div id="boardTable" style="width:100%"></div>';
+      box.innerHTML = '<p class="board-msg" id="boardMsg">' + T('Putting your final score on the village table…') + '</p><div id="boardTable" style="width:100%"></div>';
       var fin = Object.assign({}, lastResult, { done: true });
       var tries = 0;
       (function send() {
-        postScore(fin).then(function () { $('boardMsg').textContent = 'Your final score is on the village table. Diolch!'; loadBoard($('boardTable'), fin); },
-          function () { if (++tries < 3) return setTimeout(send, 3000); $('boardMsg').textContent = 'Could not reach the score table just now. Your last update before the finale is still on it.'; loadBoard($('boardTable'), fin); });
+        postScore(fin).then(function () { $('boardMsg').textContent = T('Your final score is on the village table. Diolch!'); loadBoard($('boardTable'), fin); },
+          function () { if (++tries < 3) return setTimeout(send, 3000); $('boardMsg').textContent = T('Could not reach the score table just now. Your last update before the finale is still on it.'); loadBoard($('boardTable'), fin); });
       })();
       return;
     }
     var named = lastResult.name && lastResult.name !== 'You';
-    box.innerHTML = (named ? '' : '<input id="boardName" maxlength="20" placeholder="Your name for the table" autocomplete="off">') +
-      '<button class="bigbtn" id="boardGo" style="font-size:17px;padding:10px 22px">Put my score on the village table</button>' +
-      '<p class="board-note">This shows ' + (named ? '<b>' + esc(lastResult.name) + '</b>, ' : 'your name, ') + 'your score, difficulty and time to everyone who plays.</p>' +
+    box.innerHTML = (named ? '' : '<input id="boardName" maxlength="20" placeholder="' + esc(T('Your name for the table')) + '" autocomplete="off">') +
+      '<button class="bigbtn" id="boardGo" style="font-size:17px;padding:10px 22px">' + T('Put my score on the village table') + '</button>' +
+      '<p class="board-note">' + (named ? TF('This shows <b>{name}</b>, your score, difficulty and time to everyone who plays.', { name: esc(lastResult.name) }) : T('This shows your name, your score, difficulty and time to everyone who plays.')) + '</p>' +
       '<p class="board-msg" id="boardMsg"></p><div id="boardTable" style="width:100%"></div>';
     $('boardGo').onclick = function () {
       var nm = named ? lastResult.name : ($('boardName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
-      if (!nm) { $('boardMsg').textContent = 'Pop a name in first.'; $('boardName').focus(); return; }
+      if (!nm) { $('boardMsg').textContent = T('Pop a name in first.'); $('boardName').focus(); return; }
       var r = Object.assign({}, lastResult, { name: nm, run: newRun(), done: true });
-      this.disabled = true; $('boardMsg').textContent = 'Sending…';
+      this.disabled = true; $('boardMsg').textContent = T('Sending…');
       postScore(r).then(function () {
         $('boardGo').remove(); var inp = $('boardName'); if (inp) inp.remove();
-        $('boardMsg').textContent = 'You’re on the table. Diolch!'; loadBoard($('boardTable'), r);
+        $('boardMsg').textContent = T('You’re on the table. Diolch!'); loadBoard($('boardTable'), r);
       }, function (e) {
-        $('boardGo').disabled = false; $('boardMsg').textContent = (e && e.name === 'AbortError') ? 'The table took too long to answer. Try again?' : (e && e.message && !/fetch|network|load/i.test(e.message) ? e.message : 'Could not reach the score table just now. Try again?');
+        $('boardGo').disabled = false; $('boardMsg').textContent = (e && e.name === 'AbortError') ? T('The table took too long to answer. Try again?') : (e && e.message && !/fetch|network|load/i.test(e.message) ? e.message : T('Could not reach the score table just now. Try again?'));
       });
     };
   }
   function showBoardOverlay() {
     if (busy || !SCORES_URL) return;
     var mg = $('mg'); busy = true;
-    mg.innerHTML = '<h2>The village score table</h2><div id="boardTable" style="width:100%"></div><div><button id="boardClose">Close</button></div>';
+    mg.innerHTML = '<h2>' + T('The village score table') + '</h2><div id="boardTable" style="width:100%"></div><div><button id="boardClose">' + T('Close') + '</button></div>';
     $('overlay').hidden = false; loadBoard($('boardTable'), null);
     $('boardClose').onclick = function () { $('overlay').hidden = true; busy = false; };
   }
@@ -2786,18 +2857,18 @@ table.board tr.you td.st { color: #1c1733; }
     if (window.__peek) window.__peek();
   }
   var toastT = 0;
-  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 4500); }
+  function toast(msg) { var t = $('toast'); t.textContent = T(msg); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 4500); }
   setInterval(function () {
     if (!saving || !state || document.hidden || !$('crawl').hidden || state.finale) return;
     state.playMs = (state.playMs || 0) + 1000; state.stuckMs = (state.stuckMs || 0) + 1000;
     applyHelp();
     if (state.playMs % 15000 === 0) saveGame();
   }, 1000);
-  function fmtTime(ms) { var m = Math.floor(ms / MIN), h = Math.floor(m / 60); return h ? h + 'h ' + (m % 60) + 'm' : m + ' min'; }
+  function fmtTime(ms) { var m = Math.floor(ms / MIN), h = Math.floor(m / 60); return h ? TF('{h}h {m}m', { h: h, m: m % 60 }) : TF('{n} min', { n: m }); }
   /* ---------- player name and saving ---------- */
   var playerName = 'You', SAVE_KEY = 'dolwyddelanSave1', saving = false;
   try { playerName = localStorage.getItem('dolwyddelanName') || 'You'; } catch (e) {}
-  function nm(t) { return String(t).replace(/\{name\}/g, playerName === 'You' ? 'love' : playerName); }
+  function nm(t) { return String(t).replace(/\{name\}/g, playerName === 'You' ? T('love') : playerName); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function loadSave() { try { var v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return v && v.state && SCENES[v.state.scene] ? v : null; } catch (e) { return null; } }
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
@@ -2808,10 +2879,11 @@ table.board tr.you td.st { color: #1c1733; }
   function resumeGame(sv) {
     saving = true; state = Object.assign(freshState(), sv.state); state.sel = null; state.montage = false;
     if (sv.name) playerName = sv.name;
+    state.lang = LANG;
     resetSheep(); puffs = []; lastScene = state.scene; $('overlay').hidden = true; $('veil').classList.remove('on'); busy = false;
     if (!DIFFS[state.diff]) state.diff = 'medium'; helpShown = { goal: null, hint: null };
     renderInv(); setScene(state.scene); updateGoal(); showScore(); applyHelp();
-    say([['', 'Welcome back, ' + (playerName === 'You' ? 'traveller' : playerName) + '. Your game is where you left it.']]);
+    say([['', playerName === 'You' ? T('Welcome back, traveller. Your game is where you left it.') : TF('Welcome back, {player}. Your game is where you left it.', { player: playerName })]]);
   }
   /* ---------- game state ---------- */
   var state;
@@ -2819,7 +2891,7 @@ table.board tr.you td.st { color: #1c1733; }
     return { act: 1, scene: 'square', inv: [], sel: null, metUrien: false, pint: false, sheepPenned: false, jarGiven: false, sawChurch: false,
       engineRide: false, metGethin: false, slate: false, innkeeperBusy: false, innClosed: false, boathook: false, starfishPiece: false,
       starMade: false, starHidden: false, trainArrived: false, flaskGot: false, crowbar: false, star: false, metResident: false,
-      turkey: false, power: false, starOn: false, finale: false, era: 'today', lit: false, diff: difficulty, runId: newRun(), live: liveOptIn, score: 0, seen: {}, visited: {}, playMs: 0, stuckMs: 0, hintsUsed: 0 };
+      turkey: false, power: false, starOn: false, finale: false, era: 'today', lit: false, diff: difficulty, lang: LANG, runId: newRun(), live: liveOptIn, score: 0, seen: {}, visited: {}, playMs: 0, stuckMs: 0, hintsUsed: 0 };
   }
 
   var ITEMS = {
@@ -2867,30 +2939,34 @@ table.board tr.you td.st { color: #1c1733; }
   var queue = [], afterQueue = null, showSpots = false, busy = false, lastScene = 'square';
 
   var itOpen = false;
+  // On a phone the dialogue panel would hide the celebrating crowd, so its lines go in a banner at the top instead.
+  var PHONE = matchMedia('(orientation: landscape) and (max-height: 540px)');
+  function banner() { return !!(state && state.finale && PHONE.matches); }
   function silent() { var sc = SCENES[state.scene]; if (!sc || state.montage || state.scene === 'villagemap' || state.scene === 'valleymap') return false; var lk = typeof sc.look === 'function' ? sc.look() : sc.look; return lk === 'past' && (state.act === 3 || state.act === 4); }
-  function itShow(who, line, more, caption) {
-    var el = $('intertitle'); el.hidden = false; el.classList.toggle('caption', !!caption); itOpen = true;
-    $('itWho').textContent = who || ''; $('itLine').textContent = who ? '\u201C' + line + '\u201D' : line; $('itMore').textContent = more || '';
+  function itShow(who, line, more, caption, modern) {
+    var el = $('intertitle'); el.hidden = false; el.classList.toggle('caption', !!caption); el.classList.toggle('top', !!caption && (!!cut || !!modern)); el.classList.toggle('modern', !!modern); itOpen = true;
+    $('itWho').textContent = who || ''; $('itLine').textContent = who && !modern ? '\u201C' + line + '\u201D' : line; $('itMore').textContent = more || '';
   }
   function itHide() { $('intertitle').hidden = true; itOpen = false; $('itChoices').innerHTML = ''; }
-  function say(lines, then) { queue = lines.map(function (l) { return [l[0] === 'You' ? playerName : nm(l[0]), nm(l[1])].concat(l.slice(2)); }); afterQueue = then || null; $('choices').innerHTML = ''; $('itChoices').innerHTML = ''; next(); }
+  function say(lines, then) { queue = lines.map(function (l) { return [l[0] === 'You' ? (playerName === 'You' ? T('You') : playerName) : nm(T(l[0])), nm(T(l[1])), l[0], l[1]]; }); afterQueue = then || null; $('choices').innerHTML = ''; $('itChoices').innerHTML = ''; next(); }
   function next() {
     if (!queue.length) { var f = afterQueue; afterQueue = null; $('more').textContent = ''; if (f) f(); updateGoal(); return; }
     var l = queue.shift();
-    $('speaker').textContent = l[0]; $('line').textContent = l[1]; sawLine(l[0], l[1]);
-    $('more').textContent = queue.length || afterQueue ? 'Tap to continue' : '';
-    if (silent()) { itShow(l[0], l[1], queue.length || afterQueue ? 'Tap to continue' : 'Tap to close'); $('speaker').textContent = ''; $('line').textContent = ''; $('more').textContent = 'Silent film: read the title card above.'; }
+    $('speaker').textContent = l[0]; $('line').textContent = l[1]; sawLine(l[2], l[3]);
+    $('more').textContent = queue.length || afterQueue ? T('Tap to continue') : '';
+    if (silent()) { itShow(l[0], l[1], queue.length || afterQueue ? T('Tap to continue') : T('Tap to close')); $('speaker').textContent = ''; $('line').textContent = ''; $('more').textContent = T('Silent film: read the title card above.'); }
+    else if (banner()) { itShow(l[0], l[1], '', true, true); $('speaker').textContent = ''; $('line').textContent = ''; $('more').textContent = ''; }
     else if (itOpen) itHide();
     if (!queue.length && !afterQueue) updateGoal();
   }
   function choose(opts) {
     $('choices').innerHTML = ''; $('itChoices').innerHTML = '';
-    if (silent() && !itOpen) itShow('', 'What do you say?', '');
+    if (silent() && !itOpen) itShow('', T('What do you say?'), '');
     var box = silent() ? $('itChoices') : $('choices'); $('more').textContent = ''; $('itMore').textContent = '';
     opts.forEach(function (o) {
       var el;
-      if (o.href) { el = document.createElement('a'); el.href = o.href; el.target = '_blank'; el.rel = 'noopener'; el.className = 'linkbtn'; el.textContent = o.t; }
-      else { el = document.createElement('button'); el.textContent = o.t; el.addEventListener('click', function (e) { e.stopPropagation(); box.innerHTML = ''; o.f(); }); }
+      if (o.href) { el = document.createElement('a'); el.href = o.href; el.target = '_blank'; el.rel = 'noopener'; el.className = 'linkbtn'; el.textContent = T(o.t); }
+      else { el = document.createElement('button'); el.textContent = T(o.t); el.addEventListener('click', function (e) { e.stopPropagation(); box.innerHTML = ''; o.f(); }); }
       box.appendChild(el);
     });
   }
@@ -2900,26 +2976,37 @@ table.board tr.you td.st { color: #1c1733; }
   function has(id) { return state.inv.indexOf(id) >= 0; }
 
   function renderInv() {
-    var box = $('inv'); box.innerHTML = '<span class="inv-label">Pocket</span>';
-    if (!state.inv.length) { var e = document.createElement('span'); e.className = 'inv-empty'; e.textContent = 'Nothing yet'; box.appendChild(e); }
+    var box = $('inv'); box.innerHTML = '<span class="inv-label">' + T('Pocket') + '</span>';
+    if (!state.inv.length) { var e = document.createElement('span'); e.className = 'inv-empty'; e.textContent = T('Nothing yet'); box.appendChild(e); }
     state.inv.forEach(function (id) {
-      var b = document.createElement('button'); b.textContent = ITEMS[id].name;
+      var b = document.createElement('button'); b.textContent = T(ITEMS[id].name);
       if (state.sel === id) b.className = 'sel';
       b.addEventListener('click', function () { tapItem(id); });
       box.appendChild(b);
     });
     status(); updateGoal();
   }
+  // Switch language on the spot: fixed page text, then everything drawn from the game state.
+  function setLang(l) {
+    LANG = DICTS[l] || l === 'xx' ? l : 'en';
+    try { localStorage.setItem('dolwyddelanLang', LANG); } catch (e) {}
+    applyStatic();
+    if (typeof soundOn !== 'undefined') $('soundBtn').textContent = soundOn ? T('Sound on') : T('Sound off');
+    if (!state) return;
+    state.lang = LANG;
+    if (SCENES[state.scene]) $('sceneName').textContent = T(SCENES[state.scene].label);
+    renderInv(); updateGoal(); status();
+  }
   function status(msg) {
     if (msg) { $('status').innerHTML = msg; return; }
-    $('status').innerHTML = state.sel ? 'Use <b>' + ITEMS[state.sel].name + '</b> on… (tap something, or tap the item again to put it away)' : 'Tap the ground to walk, or tap something to go and look, talk or pick it up. Use the Map to get about.';
+    $('status').innerHTML = state.sel ? TF('Use <b>{item}</b> on… (tap something, or tap the item again to put it away)', { item: T(ITEMS[state.sel].name) }) : T('Tap the ground to walk, or tap something to go and look, talk or pick it up. Use the Map to get about.');
   }
   function tapItem(id) {
     if (busy) return;
     if (state.sel === id) { state.sel = null; renderInv(); return; }
     var it = ITEMS[id];
     if (it.drink) { say([['', it.look]], function () { choose([{ t: 'Drink it', f: function () { drink(id); } }, { t: 'Not yet', f: function () { say([['', 'Back in the pocket. Carefully.']]); } }]); }); return; }
-    state.sel = id; renderInv(); sfx('click'); status('<b>' + it.name + ':</b> ' + it.look + ' Tap something to use it on.');
+    state.sel = id; renderInv(); sfx('click'); status(TF('<b>{item}:</b> {look} Tap something to use it on.', { item: T(it.name), look: T(it.look) }));
   }
 
   /* ---------- goal tracker ---------- */
@@ -2939,9 +3026,14 @@ table.board tr.you td.st { color: #1c1733; }
     if (s.act === 4) return s.trainArrived ? 'Celebrate with the Jon Rs, then head home' : 'See if the railway is really here';
     if (s.finale) return 'Nadolig Llawen!';
     var need = []; if (!s.star) need.push('find the star'); if (!s.power) need.push(s.turkeyGiven ? 'find a long enough lead' : 'get power'); if (s.star && !s.starOn) need.push(s.hawkFed ? 'get the star on top' : 'get the hawk on side');
-    return 'Light the tree: ' + need.join(', ');
+    return need.length ? 'Light the tree: ' + need.join(', ') : 'Light the tree!';
   }
-  function updateGoal() { if (!state) return; var gl = goal(); $('goal').innerHTML = '<b>Goal:</b> ' + gl; if (state.lastGoal !== undefined && state.lastGoal !== gl) { state.goalsDone = state.goalsDone || {}; if (!state.goalsDone[state.lastGoal]) { state.goalsDone[state.lastGoal] = 1; addPoints(50); } progressed(); } state.lastGoal = gl; }
+  function goalShown(gl) {
+    var lt = 'Light the tree: ';
+    if (gl.indexOf(lt) === 0) return TF('Light the tree: {list}', { list: gl.slice(lt.length).split(', ').map(T).join(', ') });
+    return T(gl);
+  }
+  function updateGoal() { if (!state) return; var gl = goal(); $('goal').innerHTML = '<b>' + T('Goal:') + '</b> ' + goalShown(gl); if (state.lastGoal !== undefined && state.lastGoal !== gl) { state.goalsDone = state.goalsDone || {}; if (!state.goalsDone[state.lastGoal]) { state.goalsDone[state.lastGoal] = 1; addPoints(50); } progressed(); } state.lastGoal = gl; }
 
   /* ---------- scenes and cards ---------- */
   function setScene(id) {
@@ -2953,7 +3045,7 @@ table.board tr.you td.st { color: #1c1733; }
     var from = prevScene; state.scene = id; placePlayer(id, from);
     var sc = SCENES[id], look = typeof sc.look === 'function' ? sc.look() : sc.look;
     cv.classList.toggle('past', look === 'past'); cv.classList.toggle('mid', look === 'mid');
-    $('sceneName').textContent = sc.label;
+    $('sceneName').textContent = T(sc.label);
     redraw();
     if (!silent() && itOpen) itHide();
     var pair = prevScene + '>' + id; if (['church>churchIn', 'churchIn>church', 'square>pub', 'pub>square', 'viaduct>inn', 'inn>viaduct', 'school>kitchen', 'kitchen>school'].indexOf(pair) >= 0) sfx('door');
@@ -2967,7 +3059,7 @@ table.board tr.you td.st { color: #1c1733; }
   function card(title, sub, mid, end, ms) {
     var v = $('veil'); busy = true;
     v.innerHTML = '<div><span class="card-title"></span><span class="card-sub"></span></div>';
-    v.querySelector('.card-title').textContent = title; v.querySelector('.card-sub').textContent = sub || '';
+    v.querySelector('.card-title').textContent = T(title); v.querySelector('.card-sub').textContent = T(sub || '');
     v.classList.add('dark'); v.classList.add('on');
     sfx(title === 'Christmas Eve, today' ? 'chime' : 'warp');
     setTimeout(function () { if (mid) mid(); }, 1000);
@@ -3018,10 +3110,10 @@ table.board tr.you td.st { color: #1c1733; }
       var st = steps[i];
       setScene(st[2]);
       v.innerHTML = '<div><span class="card-title"></span></div>';
-      v.querySelector('.card-title').textContent = st[0];
+      v.querySelector('.card-title').textContent = T(st[0]);
       v.classList.add('dark'); v.classList.add('on');
-      $('speaker').textContent = st[0]; $('line').textContent = ''; $('more').textContent = ''; $('choices').innerHTML = '';
-      setTimeout(function () { v.classList.remove('on'); $('line').textContent = st[1]; }, 1400);
+      $('speaker').textContent = T(st[0]); $('line').textContent = ''; $('more').textContent = ''; $('choices').innerHTML = '';
+      setTimeout(function () { v.classList.remove('on'); $('line').textContent = T(st[1]); }, 1400);
       i++;
       if (i < steps.length) setTimeout(step, 6000);
       else setTimeout(function () {
@@ -3047,7 +3139,7 @@ table.board tr.you td.st { color: #1c1733; }
       }));
       L.push(spot(254, 80, 64, 78, 'The Christmas tree', function () {
         if (s.act === 1) { convo('urienSquare'); return; }
-        if (!s.star || !s.power) say([['You', 'It needs ' + (!s.star && !s.power ? 'a star and some power.' : !s.star ? 'a star.' : 'power.')]]);
+        if (!s.star || !s.power) say([['You', !s.star && !s.power ? 'It needs a star and some power.' : !s.star ? 'It needs a star.' : 'It needs power.']]);
         else if (!s.starOn) say([['You', "Far too high to reach. Who's got wings?"]]);
       }, function (it) { if (it === 'star') say([['You', 'Far too high to reach. I need something with wings.']]); else nope(); }));
       L.push(spot(s.act >= 5 ? 102 : 116, s.act >= 5 ? 122 : 108, 16, s.act >= 5 ? 32 : 28, s.act >= 5 ? 'Terrace resident' : 'End terrace house', function () {
@@ -3351,13 +3443,83 @@ table.board tr.you td.st { color: #1c1733; }
     return L;
   }
 
+  /* ---------- the celebration ---------- */
+  var finT0 = 0, fws = [], fwNext = 0, cheerAll = 0;
+  // Everyone who helped, coming out into the square: [name, look, x, y, entering from left (-1) or right (1)]
+  var CROWD = [
+    ['Will', { coat: '#7a3a2a', hair: '#6a5040', beard: '#7a6050', scarf: '#e8bb3c', glove: '#f1cfb0' }, 122, 158, -1],
+    ['Namthip', { coat: '#c0392b', hair: '#1f1a18', apron: '#f2e6d0', glove: '#e0b890' , skin: '#e0b890' }, 138, 160, -1],
+    ['Liz', { coat: '#3a7a7a', hair: '#b07a40', scarf: '#e8e2d6', glove: '#f1cfb0' }, 154, 158, -1],
+    ['Vicar', { coat: '#1f1f26', hair: '#8a8a90', glove: '#f1cfb0' }, 170, 160, 1],
+    ['Ali', { coat: '#7a5a9a', hair: '#5a3a2a', apron: '#f2e6d0', glove: '#f1cfb0' }, 186, 158, 1],
+    ['Jon R', { coat: '#3a6a3a', hat: 'bobble', hatCol: '#2a4a8a', scarf: '#c9a24a', glove: '#d8c8a8' }, 128, 174, -1],
+    ['Jon R', { coat: '#3a5a8a', hat: 'cap', hatCol: '#2a2a2a', scarf: '#c0392b', glove: '#d8c8a8' }, 144, 175, -1],
+    ['Pete', { coat: '#d8b830', hair: '#3a3028', glove: '#f1cfb0' }, 162, 174, 1],
+    ['Terrace resident', { coat: '#4a4a5a', hair: '#6a5040', beard: '#6a5040', glove: '#f1cfb0' }, 180, 175, 1],
+    ['Chris', { coat: '#e07a2a', hair: '#2a2420', glove: '#f1cfb0', s: 1.1 }, 198, 174, 1]
+  ];
   function checkFinale() {
     if (state.power && state.starOn && !state.finale) {
-      state.finale = true; redraw(); sleighX = -30; updateGoal(); updateMusic(); setTimeout(function () { sfx('sleigh'); }, 2500);
+      state.finale = true; finT0 = performance.now(); fws = []; fwNext = finT0 + 2600; sleighX = 999; cheerAll = 0;
+      redraw(); updateGoal(); updateMusic(); sfx('powerup');
+      setTimeout(function () { sfx('sparkle'); }, 1500);
+      setTimeout(function () { sfx('cheer'); }, 3000);
       setTimeout(function () {
-        say([['', 'The lights flicker… and burst into colour.'], ['', 'High over the valley, something with bells on crosses the moon.'], ['Urien', 'Siôn Corn. He found us.'], ['Urien', 'Diolch, {name}. Nadolig Llawen.']], function () { setTimeout(credits, 600); });
+        say([['', 'The lights flicker…'], ['', '…and burst into colour.'], ['', 'Doors open all round the square. The whole village comes out to look.'],
+          ['Namthip', 'Thai green Christmas curry for everyone! Extra chilli for the hero.'],
+          ['Will', 'A round on me! …Of the normal cider.'],
+          ['Ali', 'Nobody move that tree. It is finally right.'],
+          ['Jon R', 'Lit at 17:42.'], ['Jon R', '17:43.'], ['Jon R', 'We will need the photograph.'],
+          ['Liz', 'I shall need a form for this much joy. In triplicate.'],
+          ['Terrace resident', 'Socket Number One. Grandad would be proud. I will update the ledger.'],
+          ['Chris', 'Three cheers! Big ones. I can still do big cheers.'],
+          ['', 'Pete rings his bike bell. It plays Jingle Bells, slightly flat.'],
+          ['Vicar', 'Plygain at six! All of you!'], ['', 'Nobody says no. Several people say "probably".'],
+          ['', 'At the back of the crowd, a sheep is staring at you. It looks oddly familiar.']
+        ], function () {
+          sleighX = -30; sfx('sleigh');
+          say([['', 'High over the valley, something with bells on crosses the moon.'], ['Urien', 'Siôn Corn. He found us.'], ['Urien', 'Diolch, {name}. Nadolig Llawen.']], function () {
+            if (itOpen) itHide(); cheerAll = performance.now(); sfx('cheer'); setTimeout(function () { sfx('fanfare'); }, 300);
+            for (var k = 0; k < 4; k++) setTimeout(launchFw, k * 250);
+            setTimeout(credits, 3200);
+          });
+        });
       }, 400);
     }
+  }
+  var FW_COLS = ['255,90,90', '255,210,80', '120,220,120', '110,170,255', '230,130,255', '255,255,255'];
+  function launchFw() {
+    if (reduce) return;
+    fws.push({ x: 30 + Math.random() * 230, y: 120, ty: 14 + Math.random() * 34, vx: (Math.random() - 0.5) * 0.3, col: FW_COLS[Math.floor(Math.random() * FW_COLS.length)], parts: null });
+    sfx('firework');
+  }
+  // Drawn over the square each frame once the tree is lit.
+  function drawCelebration(now) {
+    var ft = now - finT0;
+    if (!reduce && now > fwNext && state.scene === 'square') { launchFw(); fwNext = now + 900 + Math.random() * 1300; }
+    fws.forEach(function (f) {
+      if (!f.parts) {
+        f.y -= 1.3; f.x += f.vx; glow(ctx, f.x, f.y, 3, '255,220,160', 0.7); circle(ctx, f.x, f.y, 0.7, '#fff'); ctx.globalAlpha = 0.4; circle(ctx, f.x - f.vx * 3, f.y + 4, 0.5, '#ffd9a0'); circle(ctx, f.x - f.vx * 6, f.y + 8, 0.4, '#ffd9a0'); ctx.globalAlpha = 1;
+        if (f.y <= f.ty) { f.parts = []; glow(ctx, f.x, f.y, 14, f.col, 0.8); for (var i = 0; i < 40; i++) { var a = i / 40 * Math.PI * 2, sp = 0.8 + Math.random() * 0.6; f.parts.push({ x: f.x, y: f.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, a: 1 }); } }
+      } else f.parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.012; p.vx *= 0.985; p.a -= 0.009; if (p.a > 0) { ctx.globalAlpha = p.a; glow(ctx, p.x, p.y, 2.6, f.col, 0.6); circle(ctx, p.x, p.y, 0.7, 'rgb(' + f.col + ')'); circle(ctx, p.x - p.vx * 2, p.y - p.vy * 2, 0.45, 'rgb(' + f.col + ')'); ctx.globalAlpha = 1; } });
+    });
+    fws = fws.filter(function (f) { return !f.parts || f.parts.some(function (p) { return p.a > 0; }); });
+    // The village comes out: each person walks in from the side of the square, then cheers.
+    var sv = g; g = ctx;
+    if (ft > 2200 || reduce) {
+      var sk = Math.min(1, (ft - 2400) / 2000); if (reduce) sk = 1;
+      if (sk > 0) sheep(206 + (1 - sk) * 60, 158);
+      CROWD.forEach(function (c, i) {
+        var k = reduce ? 1 : Math.max(0, Math.min(1, (ft - 2600 - i * 260) / 1600)); if (!k) return;
+        var e = 1 - Math.pow(1 - k, 2), sx = c[4] < 0 ? -12 : 332, x = sx + (c[2] - sx) * e;
+        var walking = k < 1, beat = Math.floor((now + i * 170) / 380) % 2 === 0;
+        var hop = !reduce && cheerAll && now - cheerAll < 3000 ? Math.abs(Math.sin((now - cheerAll) / 140 + i)) * 2.5 : 0;
+        var y = c[3] - (walking && !reduce ? Math.abs(Math.sin(now / 110 + i)) * 1.2 : 0) - hop;
+        person(x, y, Object.assign({ armUp: !walking && (beat || !!cheerAll) }, c[1]));
+      });
+    }
+    if (cheerAll && now - cheerAll < 2800) bubble(160, 132, 'NADOLIG LLAWEN!');
+    g = sv;
   }
   function credits() {
     addPoints(250);
@@ -3365,7 +3527,8 @@ table.board tr.you td.st { color: #1c1733; }
     lastResult = { name: playerName, score: state.score || 0, diff: (state.diff || 'medium'), ms: state.playMs || 0, hints: state.hintsUsed || 0, run: state.runId, live: !!state.live };
     clearSave();
     var mg = $('mg');
-    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + lastResult.score + ' points · ' + DIFFS[lastResult.diff].label + ' · ' + fmtTime(lastResult.ms) + (lastResult.hints ? ' · ' + lastResult.hints + ' hint' + (lastResult.hints > 1 ? 's' : '') : ' · no hints') + '</p><div class="board-post" id="boardPost"></div><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring ' + (playerName === 'You' ? '' : esc(playerName) + ' as the time traveller, with ') + 'Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
+    var hintsTxt = !lastResult.hints ? T('no hints') : lastResult.hints === 1 ? T('1 hint') : TF('{n} hints', { n: lastResult.hints });
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + TF('{score} points · {level} · {time} · {hints}', { score: lastResult.score, level: T(DIFFS[lastResult.diff].label), time: fmtTime(lastResult.ms), hints: hintsTxt }) + '</p><div class="board-post" id="boardPost"></div><p>' + T('Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.') + '</p><p style="font-size:14px;color:var(--muted)">' + (playerName === 'You' ? T('Starring Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.') : TF('Starring {player} as the time traveller, with Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.', { player: esc(playerName) })) + '</p><div><button class="bigbtn" id="againBtn">' + T('Play again') + '</button></div>';
     $('overlay').hidden = false; boardPostUI($('boardPost'));
     $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
   }
@@ -3376,16 +3539,16 @@ table.board tr.you td.st { color: #1c1733; }
     var teeth = '';
     for (var i = 0; i < 10; i++) { var x = 66 + i * 25; teeth += '<polygon class="tooth" data-i="' + i + '" points="' + x + ',122 ' + (x + 18) + ',122 ' + (x + 9) + ',98"/>'; }
     var gears = pike ? '<circle cx="150" cy="72" r="12" fill="#c9a24a" stroke="#1b1832" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="150" cy="72" r="4" fill="#7a5a2a"/><circle cx="182" cy="58" r="8" fill="#c9a24a" stroke="#1b1832" stroke-width="2" stroke-dasharray="4 2"/>' : '';
-    var svg = '<svg viewBox="0 -80 360 280" class="jaw" id="jaw" role="img" aria-label="' + (pike ? 'Mechanical pike' : 'Crocodile') + ' with teeth to press">' +
+    var svg = '<svg viewBox="0 -80 360 280" class="jaw" id="jaw" role="img" aria-label="' + esc(T(pike ? 'Mechanical pike with teeth to press' : 'Crocodile with teeth to press')) + '">' +
       '<path d="M22 122 Q24 178 120 180 L322 172 Q350 166 346 122 Z" fill="' + body + '" stroke="#1b1832" stroke-width="3"/>' +
       '<path d="M40 150 Q140 168 320 156" fill="none" stroke="' + belly + '" stroke-width="10" stroke-linecap="round"/>' +
       '<rect x="56" y="118" width="270" height="10" rx="5" fill="#d9707a"/>' + teeth +
       '<g class="upper"><path d="M22 112 Q30 36 140 38 L332 70 Q356 80 346 112 Z" fill="' + body + '" stroke="#1b1832" stroke-width="3"/>' +
       '<circle cx="104" cy="56" r="13" fill="#fff" stroke="#1b1832" stroke-width="3"/><circle cx="108" cy="56" r="6" fill="#1b1832"/>' +
       '<circle cx="320" cy="84" r="3" fill="#1b1832"/><circle cx="330" cy="88" r="3" fill="#1b1832"/>' + gears + '</g></svg>';
-    var who = pike ? 'The innkeeper' : 'Will';
+    var who = pike ? 'Innkeeper' : 'Will';
     var mg = $('mg');
-    mg.innerHTML = '<h2>' + (pike ? 'The Mechanical Pike' : 'The Crocodile Game') + '</h2><p id="mgMsg">Your turn. Press a tooth.</p>' + svg + '<div><button id="mgQuit">Give up</button></div>';
+    mg.innerHTML = '<h2>' + T(pike ? 'The Mechanical Pike' : 'The Crocodile Game') + '</h2><p id="mgMsg">' + T('Your turn. Press a tooth.') + '</p>' + svg + '<div><button id="mgQuit">' + T('Give up') + '</button></div>';
     $('overlay').hidden = false;
     var pressed = [], round = 0, turn = 'you', over = false;
     var jaw = $('jaw');
@@ -3403,23 +3566,23 @@ table.board tr.you td.st { color: #1c1733; }
       if (bites(isYou)) {
         over = true; jaw.classList.remove('tense'); jaw.classList.add('snap'); sfx(pike ? 'pikesnap' : 'snap'); if (!isYou) setTimeout(function () { sfx('win'); }, 500);
         if (isYou) {
-          $('mgMsg').textContent = 'SNAP! You got bitten. ' + who + ' looks very smug.';
-          setTimeout(function () { $('mgMsg').innerHTML = ''; var b = document.createElement('button'); b.textContent = pike ? 'Carry on' : 'Play again'; b.className = 'bigbtn'; $('mgMsg').appendChild(b); b.addEventListener('click', function () { if (pike) finish(); else reset(); }); }, 900);
+          $('mgMsg').textContent = T(pike ? 'SNAP! You got bitten. The innkeeper looks very smug.' : 'SNAP! You got bitten. Will looks very smug.');
+          setTimeout(function () { $('mgMsg').innerHTML = ''; var b = document.createElement('button'); b.textContent = T(pike ? 'Carry on' : 'Play again'); b.className = 'bigbtn'; $('mgMsg').appendChild(b); b.addEventListener('click', function () { if (pike) finish(); else reset(); }); }, 900);
         } else {
-          $('mgMsg').textContent = 'SNAP! ' + who + ' got bitten!';
+          $('mgMsg').textContent = T(pike ? 'SNAP! The innkeeper got bitten!' : 'SNAP! Will got bitten!');
           setTimeout(finish, 1300);
         }
         return;
       }
-      if (isYou) { turn = 'them'; $('mgMsg').textContent = who + "'s turn…"; setTimeout(themTurn, 800); }
-      else { turn = 'you'; $('mgMsg').textContent = 'Phew. Your turn.'; }
+      if (isYou) { turn = 'them'; $('mgMsg').textContent = T(pike ? "The innkeeper's turn…" : "Will's turn…"); setTimeout(themTurn, 800); }
+      else { turn = 'you'; $('mgMsg').textContent = T('Phew. Your turn.'); }
     }
     function themTurn() { if (over) return; var r = remaining(); press(r[Math.floor(Math.random() * r.length)], false); }
     function reset() {
       round++; pressed = []; over = false; turn = 'you';
       jaw.classList.remove('snap', 'tense');
       jaw.querySelectorAll('.tooth').forEach(function (t) { t.classList.remove('pressed'); });
-      $('mgMsg').textContent = 'Your turn. Press a tooth.';
+      $('mgMsg').textContent = T('Your turn. Press a tooth.');
     }
     function finish() { $('overlay').hidden = true; busy = false; onDone(); }
     jaw.querySelectorAll('.tooth').forEach(function (t) {
@@ -3440,7 +3603,7 @@ table.board tr.you td.st { color: #1c1733; }
   function runDash() {
     busy = true;
     var mg = $('mg'), taps = 0, need = 22, t0 = Date.now(), dur = 5000, done = false;
-    mg.innerHTML = '<h2>Leg it to the bus!</h2><p id="mgMsg">Tap RUN as fast as you can.</p><div class="bar"><div id="runBar"></div></div><div><button class="bigbtn" id="runBtn">RUN!</button></div><p id="mgTime"></p>';
+    mg.innerHTML = '<h2>' + T('Leg it to the bus!') + '</h2><p id="mgMsg">' + T('Tap RUN as fast as you can.') + '</p><div class="bar"><div id="runBar"></div></div><div><button class="bigbtn" id="runBtn">' + T('RUN!') + '</button></div><p id="mgTime"></p>';
     $('overlay').hidden = false;
     $('runBtn').addEventListener('click', function () {
       if (done) return; taps++; sfx('snow'); $('runBar').style.width = Math.min(100, taps / need * 100) + '%';
@@ -3448,7 +3611,7 @@ table.board tr.you td.st { color: #1c1733; }
     });
     var timer = setInterval(function () {
       var left = Math.max(0, dur - (Date.now() - t0));
-      $('mgTime').textContent = (left / 1000).toFixed(1) + ' seconds';
+      $('mgTime').textContent = TF('{n} seconds', { n: (left / 1000).toFixed(1) });
       if (left <= 0) end(false);
     }, 100);
     function end(ok) {
@@ -3577,11 +3740,11 @@ table.board tr.you td.st { color: #1c1733; }
     busy = true; itHide();
     var teeth = '';
     for (var i = 0; i < 10; i++) { var x = 66 + i * 25; teeth += '<polygon class="tooth" data-i="' + i + '" points="' + x + ',122 ' + (x + 18) + ',122 ' + (x + 9) + ',98"/>'; }
-    var svg = '<svg viewBox="0 -80 360 280" class="jaw" id="jaw" role="img" aria-label="Mechanical pike with teeth to press">' + pikeSvgLower() +
+    var svg = '<svg viewBox="0 -80 360 280" class="jaw" id="jaw" role="img" aria-label="' + T('Mechanical pike with teeth to press') + '">' + pikeSvgLower() +
       '<rect x="56" y="118" width="270" height="10" rx="5" fill="#d9707a"/>' + teeth +
       '<g class="upper">' + pikeSvgUpper() + '</g></svg>';
     var mg = $('mg');
-    mg.innerHTML = '<h2>The Mechanical Pike: a battle of wits</h2><p id="mgMsg"></p><div class="choices" id="duelOpts"></div>' + svg + '<p id="mgNote" style="font-size:13px;color:var(--muted)">Win the exchange and he has to press a tooth. Lose it and you do.</p><div><button id="mgQuit">Give up</button></div>';
+    mg.innerHTML = '<h2>' + T('The Mechanical Pike: a battle of wits') + '</h2><p id="mgMsg"></p><div class="choices" id="duelOpts"></div>' + svg + '<p id="mgNote" style="font-size:13px;color:var(--muted)">' + T('Win the exchange and he has to press a tooth. Lose it and you do.') + '</p><div><button id="mgQuit">' + T('Give up') + '</button></div>';
     $('overlay').hidden = false;
     var jaw = $('jaw'), pressed = [], phase = 'taunt', order = TAUNTS.map(function (t, k) { return k; }).sort(function () { return Math.random() - 0.5; }), ti = 0;
     function left() { var r = []; for (var k = 0; k < 10; k++) if (pressed.indexOf(k) < 0) r.push(k); return r; }
@@ -3590,15 +3753,15 @@ table.board tr.you td.st { color: #1c1733; }
     function nextTaunt() {
       phase = 'taunt';
       var tt = TAUNTS[order[ti % order.length]]; ti++;
-      msg('<b style="color:var(--accent)">Innkeeper:</b> “' + esc(tt[0]) + '”');
+      msg('<b style="color:var(--accent)">' + T('Innkeeper') + ':</b> “' + esc(T(tt[0])) + '”');
       var opts = [{ t: tt[1], ok: true }, { t: tt[2][0] }, { t: tt[2][1] }].sort(function () { return Math.random() - 0.5; });
       var box = $('duelOpts'); box.innerHTML = '';
       opts.forEach(function (o) {
-        var b = document.createElement('button'); b.textContent = o.t;
+        var b = document.createElement('button'); b.textContent = T(o.t);
         b.addEventListener('click', function () {
           box.innerHTML = '';
-          if (o.ok) { sfx('win'); msg('<b style="color:var(--accent)">You:</b> “' + esc(o.t) + '”<br>The innkeeper splutters into his ale. <b>His turn!</b>'); phase = 'them'; setTimeout(themPress, 1400); }
-          else { msg('<b style="color:var(--accent)">You:</b> “' + esc(o.t) + '”<br>He roars with laughter. <b>Your turn: press a tooth.</b>'); phase = 'you'; }
+          if (o.ok) { sfx('win'); msg('<b style="color:var(--accent)">' + T('You') + ':</b> “' + esc(T(o.t)) + '”<br>' + T('The innkeeper splutters into his ale. <b>His turn!</b>')); phase = 'them'; setTimeout(themPress, 1400); }
+          else { msg('<b style="color:var(--accent)">' + T('You') + ':</b> “' + esc(T(o.t)) + '”<br>' + T('He roars with laughter. <b>Your turn: press a tooth.</b>')); phase = 'you'; }
         });
         box.appendChild(b);
       });
@@ -3609,12 +3772,12 @@ table.board tr.you td.st { color: #1c1733; }
       if (pressed.length > 4) jaw.classList.add('tense');
       if (bites(isYou)) {
         phase = 'over'; jaw.classList.remove('tense'); jaw.classList.add('snap'); sfx('pikesnap');
-        if (isYou) msg('SNAP! The pike gets <b>you</b>. The innkeeper wipes away a tear of joy.');
-        else { msg('SNAP! The pike gets <b>the innkeeper</b>! The whole inn cheers.'); setTimeout(function () { sfx('win'); }, 400); }
-        setTimeout(function () { var b = document.createElement('button'); b.textContent = 'Carry on'; b.className = 'bigbtn'; $('duelOpts').innerHTML = ''; $('duelOpts').appendChild(b); b.addEventListener('click', function () { finish(!isYou); }); }, 1000);
+        if (isYou) msg(T('SNAP! The pike gets <b>you</b>. The innkeeper wipes away a tear of joy.'));
+        else { msg(T('SNAP! The pike gets <b>the innkeeper</b>! The whole inn cheers.')); setTimeout(function () { sfx('win'); }, 400); }
+        setTimeout(function () { var b = document.createElement('button'); b.textContent = T('Carry on'); b.className = 'bigbtn'; $('duelOpts').innerHTML = ''; $('duelOpts').appendChild(b); b.addEventListener('click', function () { finish(!isYou); }); }, 1000);
         return;
       }
-      msg(isYou ? 'Phew. Still got all your fingers.' : 'He presses a tooth, sweating. Nothing. Yet.');
+      msg(T(isYou ? 'Phew. Still got all your fingers.' : 'He presses a tooth, sweating. Nothing. Yet.'));
       setTimeout(nextTaunt, 1100);
     }
     function themPress() { if (phase !== 'them') return; var r = left(); press(r[Math.floor(Math.random() * r.length)], false); }
@@ -3739,10 +3902,10 @@ table.board tr.you td.st { color: #1c1733; }
     hoverSp = null;
     if (busy || talking()) return;
     var sp = hit(toScene(e)); if (sp && !sp.exit && !sp.pin) hoverSp = sp;
-    if (sp) status(state.sel ? 'Use <b>' + ITEMS[state.sel].name + '</b> on <b>' + sp.name + '</b>' : '<b>' + sp.name + '</b>'); else status();
+    if (sp) status(state.sel ? TF('Use <b>{item}</b> on <b>{thing}</b>', { item: T(ITEMS[state.sel].name), thing: T(sp.name) }) : '<b>' + T(sp.name) + '</b>'); else status();
   });
   $('intertitle').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON' || busy && !cut) return; if (cut) return; if (queue.length || afterQueue) next(); else if (!$('itChoices').children.length) { itHide(); handleTap(e); } });
-  $('soundBtn').addEventListener('click', function () { audioInit(); setSound(!soundOn); this.setAttribute('aria-pressed', soundOn); this.classList.toggle('sel', soundOn); this.textContent = soundOn ? 'Sound on' : 'Sound off'; });
+  $('soundBtn').addEventListener('click', function () { audioInit(); setSound(!soundOn); this.setAttribute('aria-pressed', soundOn); this.classList.toggle('sel', soundOn); this.textContent = soundOn ? T('Sound on') : T('Sound off'); });
   document.addEventListener('pointerdown', function () { audioInit(); }, true);
   $('dialogue').addEventListener('click', function () { if (queue.length) next(); else if (afterQueue && !$('choices').children.length) next(); });
   $('hintBtn').addEventListener('click', function () { if (busy) return; var h = hint(); state.hintSeen = state.hintSeen || {}; if (!state.hintSeen[h]) { state.hintSeen[h] = 1; state.hintsUsed = (state.hintsUsed || 0) + 1; addPoints(-20, true); } say([['Hint', h]]); });
@@ -3754,22 +3917,28 @@ table.board tr.you td.st { color: #1c1733; }
     setScene('villagemap');
   });
   $('spotsBtn').addEventListener('click', function () { showSpots = !showSpots; this.setAttribute('aria-pressed', showSpots); this.classList.toggle('sel', showSpots); });
-  $('restartBtn').addEventListener('click', function () { if (!busy) restart(); });
+  $('restartBtn').addEventListener('click', function () {
+    if (busy) return;
+    say([['', 'Start a new game? Your progress so far will be lost.']], function () {
+      choose([{ t: 'Yes, start again', f: restart }, { t: 'No, carry on', f: function () { say([['', 'Carrying on, then.']]); } }]);
+    });
+  });
   $('scoresBtn').hidden = !SCORES_URL; $('scoresBtn').addEventListener('click', showBoardOverlay);
   /* ---------- phone sheet ---------- */
   (function () {
     var sh = $('sheet'), grab = $('grab'), dlg = $('dialogue'), mq = matchMedia('(orientation: landscape) and (max-height: 540px)');
     var portrait = matchMedia('(orientation: portrait) and (max-width: 600px)'), touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0, anyway = false;
-    function peek() {
+    function peek(fresh) {
       if (!mq.matches) return;
       var ch = $('choices').children.length, empty = (!$('line').textContent.trim() || dlg.classList.contains('done')) && !ch;
       dlg.classList.toggle('empty', empty); dlg.classList.toggle('final', !empty && !ch && !$('more').textContent);
       var gv = !$('goal').hidden, px = gv ? $('goal').offsetTop + $('goal').offsetHeight + 6 : grab.offsetHeight + (empty ? 0 : dlg.offsetHeight + 4);
       sh.style.setProperty('--peek', Math.min(px, innerHeight * 0.7) + 'px');
-      if (!empty && sh.classList.contains('open') && !sh.classList.contains('drag')) { sh.classList.remove('open'); sh.scrollTop = 0; }
+      // A new line or question moves the sheet aside so it can be read; other refreshes leave it as the player put it.
+      if (fresh === true && !empty && sh.classList.contains('open') && !sh.classList.contains('drag')) { sh.classList.remove('open'); sh.scrollTop = 0; }
     }
     function setOpen(o) { sh.classList.toggle('open', o); if (!o) sh.scrollTop = 0; }
-    new MutationObserver(function () { dlg.classList.remove('done'); requestAnimationFrame(peek); }).observe(dlg, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(function () { dlg.classList.remove('done'); requestAnimationFrame(function () { peek(true); }); }).observe(dlg, { childList: true, subtree: true, characterData: true });
     // Once the last line has been read, a tap on it (or on the picture) tucks it away.
     function tuck() { if (mq.matches && !talking()) { dlg.classList.add('done'); peek(); } }
     var wasFinal = false;
@@ -3778,7 +3947,7 @@ table.board tr.you td.st { color: #1c1733; }
     addEventListener('resize', function () { peek(); rot(); });
     function rot() { $('rotate').hidden = anyway || !touch || !portrait.matches; }
     $('rotateAnyway').onclick = function () { anyway = true; rot(); };
-    rot(); peek(); window.__peek = peek;
+    rot(); peek(); window.__peek = function () { peek(); };
     var y0 = null, moved = false, start = 0, t0 = 0;
     grab.addEventListener('pointerdown', function (e) {
       if (!mq.matches) return; grab.setPointerCapture(e.pointerId); y0 = e.clientY; moved = false; t0 = Date.now();
@@ -3831,10 +4000,13 @@ table.board tr.you td.st { color: #1c1733; }
     }
     if (sc === 'square') {
       bulbs.forEach(function (b) {
-        if (state.power) { var tw = reduce ? 1 : (Math.sin(t * 0.004 + b.p) + 1) / 2; glow(ctx, b.x, b.y, 3.2, b.c, 0.35 + 0.35 * tw); circle(ctx, b.x, b.y, 0.95, 'rgb(' + b.c + ')'); }
+        var fin = state.finale && !reduce ? performance.now() - finT0 : 1e9;
+        if (fin < 1500 && (Math.sin(fin * 0.04 + b.p * 9) < 0.2 || fin < 300)) { circle(ctx, b.x, b.y, 0.9, '#3d4463'); return; }
+        if (state.power) { var tw = reduce ? 1 : (Math.sin(t * 0.004 + b.p) + 1) / 2, burst = fin >= 1500 && fin < 3500 ? 1 - (fin - 1500) / 2000 : 0; if (fin >= 3500 && fin < 1e9) tw = (Math.sin(t * 0.012 - b.x * 0.4) + 1) / 2; glow(ctx, b.x, b.y, 3.2 + burst * 5, b.c, 0.35 + 0.35 * tw + burst * 0.3); circle(ctx, b.x, b.y, 0.95, 'rgb(' + b.c + ')'); }
         else circle(ctx, b.x, b.y, 0.9, '#3d4463');
       });
       if (state.starOn) { glow(ctx, TCX, 82, 14, '255,200,100', reduce ? 0.45 : 0.38 + 0.12 * Math.sin(t * 0.003)); starfish(ctx, TCX, 82, 5.2); }
+      if (state.finale) drawCelebration(performance.now());
       if (state.finale && sleighX < 360) {
         if (!reduce) sleighX += 0.6;
         var sy = 30 - Math.sin((sleighX / 340) * Math.PI) * 10;
@@ -3870,7 +4042,7 @@ table.board tr.you td.st { color: #1c1733; }
     }
     drawPlayer();
     if (hoverSp && !busy && !talking() && spots().some(function (q) { return q.name === hoverSp.name; })) {
-      var hl = state.sel ? 'Use ' + ITEMS[state.sel].name + ' on ' + hoverSp.name : hoverSp.name;
+      var hl = state.sel ? TF('Use {item} on {thing}', { item: T(ITEMS[state.sel].name), thing: T(hoverSp.name) }) : hoverSp.name;
       ctx.font = '700 5.2px Grandstander, "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
       var hw = ctx.measureText(hl).width + 8, hx = Math.max(hw / 2 + 2, Math.min(W - hw / 2 - 2, hoverSp.x + hoverSp.w / 2)), hy = Math.max(12, hoverSp.y - 14 - 2);
       rrect(ctx, hx - hw / 2, hy - 8, hw, 9.5, 4, 'rgba(255,255,255,0.96)', 0.45);
@@ -3897,7 +4069,7 @@ table.board tr.you td.st { color: #1c1733; }
     $('overlay').hidden = true; $('veil').classList.remove('on'); busy = false;
     renderInv(); setScene('square'); showScore(); applyHelp();
     card('Christmas Eve, today', 'Dolwyddelan, at dusk.', null, function () {
-      say([['', 'The square is quiet. The tree is up, but it’s dark.'], ['', 'Tap things in the picture to interact. The Map gets you about' + (state.diff === 'easy' ? ', and Hint helps if you’re stuck.' : '. If you get properly stuck, help will turn up eventually.')]]);
+      say([['', 'The square is quiet. The tree is up, but it’s dark.'], ['', state.diff === 'easy' ? 'Tap things in the picture to interact. The Map gets you about, and Hint helps if you’re stuck.' : 'Tap things in the picture to interact. The Map gets you about. If you get properly stuck, help will turn up eventually.']]);
     }, 2400);
   }
 
