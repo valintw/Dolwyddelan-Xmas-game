@@ -118,6 +118,17 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 @keyframes scorePop { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-18px); } }
 .toast { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); max-width: 90%; font-family: var(--font-display); font-size: 15px; color: #1c1733; background: var(--accent); padding: 6px 14px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; z-index: 3; text-align: center; }
 .toast.on { opacity: 1; }
+.board-post { display: grid; gap: 6px; justify-items: center; }
+.board-post input { font: 600 16px Inter, system-ui, sans-serif; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--line); background: var(--bg); color: var(--fg); text-align: center; width: min(240px, 80vw); }
+.mg .board-note { font-family: var(--font-body); font-size: 13px; color: var(--muted); min-height: 0; }
+.mg .board-msg { font-family: var(--font-body); font-size: 14px; min-height: 1.3em; }
+.board-wrap { max-height: 46vh; overflow-y: auto; width: 100%; }
+table.board { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.board th, table.board td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+table.board th { font-family: var(--font-display); font-weight: 500; color: var(--muted); position: sticky; top: 0; background: #11163a; }
+table.board td.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.board tr.you td { color: #1c1733; background: var(--accent); }
+#scoresBtn[hidden] { display: none !important; }
 .mg .final-score { font-size: clamp(18px, 3.4vw, 24px); color: #ffd23f; }
 .goal[hidden], #hintBtn[hidden] { display: none !important; }
 .crawl-cont { justify-self: center; font-size: 15px; padding: 6px 16px; background: transparent; color: #ffd23f; border-color: #ffd23f; }
@@ -252,6 +263,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     <button id="hintBtn">Hint</button>
     <button id="spotsBtn" aria-pressed="false">Show hotspots</button>
     <button id="restartBtn">Start again</button>
+    <button id="scoresBtn" hidden>Score table</button>
   </div>
   <p class="note">Second draft of the working demo. The art, names and dialogue are drafts; the Welsh version comes later. Tap an item in your inventory to use it on something in the picture, or to drink it.</p>
   </div>
@@ -2635,6 +2647,59 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     hard: { label: 'Hard', mult: 2, goalAt: 10 * MIN, hintAt: 20 * MIN, note: 'The goal appears after 10 minutes stuck, Hint after 20. Double points.' }
   };
   var difficulty = 'medium', lastResult = null;
+  /* Score table. Paste the web app address from the Apps Script deployment
+     (it ends in /exec) between the quotes. Leave it empty to switch the table off. */
+  var SCORES_URL = '';
+  function boardFetch(opts) {
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(SCORES_URL + (opts.method === 'POST' ? '' : (SCORES_URL.indexOf('?') < 0 ? '?' : '&') + 'top=1'), opts)
+      .then(function (r) { clearTimeout(t); return r.json(); })
+      .then(function (d) { if (!d || !d.ok) throw new Error((d && d.error) || 'The score table did not answer properly.'); return d; },
+            function (e) { clearTimeout(t); throw e; });
+  }
+  function postScore(r) { return boardFetch({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name: r.name, score: r.score, diff: r.diff, ms: r.ms, hints: r.hints }) }); }
+  function boardHTML(list, mine) {
+    if (!list.length) return '<p class="board-note">No scores yet. Be the first!</p>';
+    var marked = false;
+    return '<div class="board-wrap"><table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">Score</th><th>Level</th><th class="n">Time</th></tr></thead><tbody>' +
+      list.map(function (x, i) {
+        var you = !marked && mine && x.name === mine.name && x.score === mine.score && x.diff === mine.diff; if (you) marked = true;
+        return '<tr' + (you ? ' class="you"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td class="n">' + x.score + '</td><td>' + esc((DIFFS[x.diff] || { label: x.diff }).label) + '</td><td class="n">' + x.minutes + ' min</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function loadBoard(box, mine) {
+    box.innerHTML = '<p class="board-note">Fetching the village table…</p>';
+    boardFetch({ method: 'GET' }).then(function (d) { box.innerHTML = boardHTML(d.scores || [], mine); },
+      function () { box.innerHTML = '<p class="board-note">Could not reach the score table just now. The village wifi, probably.</p>'; });
+  }
+  function boardPostUI(box) {
+    if (!SCORES_URL || !lastResult) { box.innerHTML = ''; return; }
+    var named = lastResult.name && lastResult.name !== 'You';
+    box.innerHTML = (named ? '' : '<input id="boardName" maxlength="20" placeholder="Your name for the table" autocomplete="off">') +
+      '<button class="bigbtn" id="boardGo" style="font-size:17px;padding:10px 22px">Put my score on the village table</button>' +
+      '<p class="board-note">This shows ' + (named ? '<b>' + esc(lastResult.name) + '</b>, ' : 'your name, ') + 'your score, difficulty and time to everyone who plays.</p>' +
+      '<p class="board-msg" id="boardMsg"></p><div id="boardTable" style="width:100%"></div>';
+    $('boardGo').onclick = function () {
+      var nm = named ? lastResult.name : ($('boardName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      if (!nm) { $('boardMsg').textContent = 'Pop a name in first.'; $('boardName').focus(); return; }
+      var r = Object.assign({}, lastResult, { name: nm });
+      this.disabled = true; $('boardMsg').textContent = 'Sending…';
+      postScore(r).then(function () {
+        $('boardGo').remove(); var inp = $('boardName'); if (inp) inp.remove();
+        $('boardMsg').textContent = 'You’re on the table. Diolch!'; loadBoard($('boardTable'), r);
+      }, function (e) {
+        $('boardGo').disabled = false; $('boardMsg').textContent = (e && e.name === 'AbortError') ? 'The table took too long to answer. Try again?' : (e && e.message && !/fetch|network|load/i.test(e.message) ? e.message : 'Could not reach the score table just now. Try again?');
+      });
+    };
+  }
+  function showBoardOverlay() {
+    if (busy || !SCORES_URL) return;
+    var mg = $('mg'); busy = true;
+    mg.innerHTML = '<h2>The village score table</h2><div id="boardTable" style="width:100%"></div><div><button id="boardClose">Close</button></div>';
+    $('overlay').hidden = false; loadBoard($('boardTable'), null);
+    $('boardClose').onclick = function () { $('overlay').hidden = true; busy = false; };
+  }
   try { var d0 = localStorage.getItem('dolwyddelanDiff'); if (DIFFS[d0]) difficulty = d0; } catch (e) {}
   function dset() { return DIFFS[(state && state.diff) || difficulty] || DIFFS.medium; }
   function hashLine(a, b) { var t = a + '|' + b, h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -3237,8 +3302,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     lastResult = { name: playerName, score: state.score || 0, diff: (state.diff || 'medium'), ms: state.playMs || 0, hints: state.hintsUsed || 0 };
     clearSave();
     var mg = $('mg');
-    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + lastResult.score + ' points · ' + DIFFS[lastResult.diff].label + ' · ' + fmtTime(lastResult.ms) + (lastResult.hints ? ' · ' + lastResult.hints + ' hint' + (lastResult.hints > 1 ? 's' : '') : ' · no hints') + '</p><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring ' + (playerName === 'You' ? '' : esc(playerName) + ' as the time traveller, with ') + 'Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
-    $('overlay').hidden = false;
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + lastResult.score + ' points · ' + DIFFS[lastResult.diff].label + ' · ' + fmtTime(lastResult.ms) + (lastResult.hints ? ' · ' + lastResult.hints + ' hint' + (lastResult.hints > 1 ? 's' : '') : ' · no hints') + '</p><div class="board-post" id="boardPost"></div><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring ' + (playerName === 'You' ? '' : esc(playerName) + ' as the time traveller, with ') + 'Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
+    $('overlay').hidden = false; boardPostUI($('boardPost'));
     $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
   }
   /* ---------- mini-games ---------- */
@@ -3627,6 +3692,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   });
   $('spotsBtn').addEventListener('click', function () { showSpots = !showSpots; this.setAttribute('aria-pressed', showSpots); this.classList.toggle('sel', showSpots); });
   $('restartBtn').addEventListener('click', function () { if (!busy) restart(); });
+  $('scoresBtn').hidden = !SCORES_URL; $('scoresBtn').addEventListener('click', showBoardOverlay);
   /* ---------- phone sheet ---------- */
   (function () {
     var sh = $('sheet'), grab = $('grab'), dlg = $('dialogue'), mq = matchMedia('(orientation: landscape) and (max-height: 540px)');
