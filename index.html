@@ -1507,8 +1507,7 @@ table.board tr.you td.st { color: #1c1733; }
   }
   function pubCrowd() {
     person(224, 150, { s: 0.9, coat: '#4a6a4a', hat: 'cap', hatCol: '#4a4038', beard: '#8a8070' });
-    person(244, 150, { s: 0.9, coat: '#6a3a5a', hair: '#7a5a3a', scarf: '#d8c8e8' });
-    pubTable(234, 151); pint(229, 142); rrect(g, 237, 139.2, 6, 3, 0.4, '#f2f2ea', 0.25);
+    pubTable(234, 151); pint(229, 142);
     dog(207, 154, '#7a5a3a');
     person(203, 132, { s: 0.8, coat: '#2f4a6a', hair: '#3a2a20' }); person(252, 132, { s: 0.8, coat: '#8a5a2a', hair: '#c8a878' });
     person(268, 160, { coat: '#4a3a7a', hat: 'bobble', hatCol: '#2a8a5a', armUp: true, glove: '#f1cfb0' });
@@ -2527,14 +2526,6 @@ table.board tr.you td.st { color: #1c1733; }
         BYE('Hwyl, Edwin.')
       ] } };
     },
-    liz: function () {
-      return { start: { intro: [['Liz', 'Hello! I’m just doing a bit of council paperwork. On Christmas Eve. In the pub.']], opts: [
-        { t: 'What are you working on?', say: [['Liz', 'An application to put the Christmas tree back where it was.'], ['Liz', 'In triplicate. In Welsh and English. So, six copies.']] },
-        { t: 'Is there a form for everything?', once: true, say: [['Liz', 'There is a form for asking whether there is a form.'], ['Liz', 'I designed it.']] },
-        { t: 'Who moved the tree?', once: true, say: [['Liz', 'A committee.'], ['Liz', 'A committee of one. Who shall remain nameless.'], ['', 'Liz looks pointedly at Urien.']] },
-        BYE('Good luck with the forms.')
-      ] } };
-    },
     barmaid: function () {
       return { start: { intro: [['Barmaid', "What'll it be? Ale, or ale?"]], opts: [
         { t: 'Ale, please.', say: [['Barmaid', 'Good choice. The other choice was ale.']] },
@@ -3220,7 +3211,6 @@ table.board tr.you td.st { color: #1c1733; }
       }
       L.push(spot(140, 124, 16, 30, 'Pete', function () { convo('pete'); }));
       L.push(spot(216, 126, 15, 26, 'Edwin', function () { convo('edwin'); }));
-      L.push(spot(236, 126, 16, 26, 'Liz', function () { convo('liz'); }));
       L.push(spot(197, 112, 12, 22, 'Couple by the fire', function () { say([['Fireside regular', 'We moved the tree to fix the power, you know.'], ['Other regular', 'Did it fix the power?'], ['Fireside regular', 'It did not.']]); }));
       L.push(spot(200, 144, 14, 12, 'Edwin\u2019s dog', function () { say([['', 'The dog looks at you with total confidence that you have a sausage roll.'], ['', 'You do not have a sausage roll.']]); }));
       L.push(spot(258, 134, 18, 28, 'Dancer', function () { say([['Dancer', 'This jukebox only knows four songs and I love all of them!']]); }));
@@ -3478,9 +3468,8 @@ table.board tr.you td.st { color: #1c1733; }
   var CROWD = [
     ['Will', { coat: '#7a3a2a', hair: '#6a5040', beard: '#7a6050', scarf: '#e8bb3c', glove: '#f1cfb0' }, 122, 158, -1],
     ['Namthip', { coat: '#c0392b', hair: '#1f1a18', apron: '#f2e6d0', glove: '#e0b890' , skin: '#e0b890' }, 138, 160, -1],
-    ['Liz', { coat: '#3a7a7a', hair: '#b07a40', scarf: '#e8e2d6', glove: '#f1cfb0' }, 154, 158, -1],
-    ['Vicar', { coat: '#1f1f26', hair: '#8a8a90', glove: '#f1cfb0' }, 170, 160, 1],
-    ['Ali', { coat: '#7a5a9a', hair: '#5a3a2a', apron: '#f2e6d0', glove: '#f1cfb0' }, 186, 158, 1],
+    ['Vicar', { coat: '#1f1f26', hair: '#8a8a90', glove: '#f1cfb0' }, 160, 160, 1],
+    ['Ali', { coat: '#7a5a9a', hair: '#5a3a2a', apron: '#f2e6d0', glove: '#f1cfb0' }, 180, 158, 1],
     ['Jon R', { coat: '#3a6a3a', hat: 'bobble', hatCol: '#2a4a8a', scarf: '#c9a24a', glove: '#d8c8a8' }, 128, 174, -1],
     ['Jon R', { coat: '#3a5a8a', hat: 'cap', hatCol: '#2a2a2a', scarf: '#c0392b', glove: '#d8c8a8' }, 144, 175, -1],
     ['Pete', { coat: '#d8b830', hair: '#3a3028', glove: '#f1cfb0' }, 162, 174, 1],
@@ -3499,7 +3488,6 @@ table.board tr.you td.st { color: #1c1733; }
           ['Will', 'A round on me! …Of the normal cider.'],
           ['Ali', 'Nobody move that tree. It is finally right.'],
           ['Jon R', 'Lit at 17:42.'], ['Jon R', '17:43.'], ['Jon R', 'We will need the photograph.'],
-          ['Liz', 'I shall need a form for this much joy. In triplicate.'],
           ['Terrace resident', 'Socket Number One. Grandad would be proud. I will update the ledger.'],
           ['Chris', 'Three cheers! Big ones. I can still do big cheers.'],
           ['', 'Pete rings his bike bell. It plays Jingle Bells, slightly flat.'],
@@ -3557,7 +3545,7 @@ table.board tr.you td.st { color: #1c1733; }
     clearSave();
     var mg = $('mg');
     var hintsTxt = !lastResult.hints ? T('no hints') : lastResult.hints === 1 ? T('1 hint') : TF('{n} hints', { n: lastResult.hints });
-    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + TF('{score} points · {level} · {time} · {hints}', { score: lastResult.score, level: T(DIFFS[lastResult.diff].label), time: fmtTime(lastResult.ms), hints: hintsTxt }) + '</p><div class="board-post" id="boardPost"></div><p>' + T('Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.') + '</p><p style="font-size:14px;color:var(--muted)">' + (playerName === 'You' ? T('Starring Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.') : TF('Starring {player} as the time traveller, with Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.', { player: esc(playerName) })) + '</p><div><button class="bigbtn" id="againBtn">' + T('Play again') + '</button></div>';
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + TF('{score} points · {level} · {time} · {hints}', { score: lastResult.score, level: T(DIFFS[lastResult.diff].label), time: fmtTime(lastResult.ms), hints: hintsTxt }) + '</p><div class="board-post" id="boardPost"></div><p>' + T('Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.') + '</p><p style="font-size:14px;color:var(--muted)">' + (playerName === 'You' ? T('Starring Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Edwin, the two Jon Rs and one very determined sheep.') : TF('Starring {player} as the time traveller, with Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Edwin, the two Jon Rs and one very determined sheep.', { player: esc(playerName) })) + '</p><div><button class="bigbtn" id="againBtn">' + T('Play again') + '</button></div>';
     $('overlay').hidden = false; boardPostUI($('boardPost'));
     $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
   }
