@@ -47,6 +47,13 @@ All the wording players see, including words painted on signs in the pictures, i
 3. **Try it.** Open the game with `?lang=cy` on the end of the address. The Cymraeg / English choice then shows on the start screen.
 4. **Switch it on for everyone.** Run `node import-welsh.js --ready`. Every player then sees the choice, it is remembered, and the score table records which language each game was played in.
 
+**First draft (December 2026).** The Welsh column holds a complete first draft, written to be checked and corrected by a first-language speaker. Choices made in it:
+- North Walian and informal throughout: *chdi/ti*, *rŵan*, *efo*, *isio*, *’dan ni*, *be’*, *Taid/Nain*, and *ti* in the menus and buttons too.
+- Names of people and places stay as they are. The Old Fish Inn is *Yr Hen Bysgodyn*; Medium Chris is *Chris Canolig* (Big Chris *Chris Mawr*, Big Truck *Lori Fawr*); Socket Number One is *Soced Rhif Un*.
+- Starfish is *seren fôr*, so the star/fish joke works in Welsh too.
+- Signs that are bilingual or Welsh already are left blank, and so are GWYDYR HOTEL and HELP, which are the real signs (and CYMORTH does not fit).
+- Gethin's poem is rewritten to rhyme in Welsh (*mawr / awr*).
+
 If the game's wording changes later, run `node extract-strings.js` from `tools/i18n`. It rewrites `lang/strings.csv` with the new lines added and keeps every Welsh translation that still matches. Translations whose English has gone are moved to `lang/unused-translations.csv`, so nothing is lost.
 
 To find English that slips past the translation, add `?lang=xx` to the address: every translatable line is shown inside «these marks», so anything without them has been missed.
@@ -65,6 +72,6 @@ To find English that slips past the translation, add `?lang=xx` to the address: 
 
 ## Still to do
 
-- Welsh (North Walian) version, checked by a first-language speaker.
+- Welsh (North Walian) version: first draft done; needs checking by a first-language speaker.
 - Permission from the real villagers who appear as characters before the game goes public.
 - Facts to confirm with the village historians.
