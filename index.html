@@ -1317,16 +1317,75 @@ table.board tr.you td.st { color: #1c1733; }
     if (up) circle(g, 206 + 4.8 * CS, 136 - 22.5 * CS, 1.5, '#e8d070', 0.3); else circle(g, 222 + 4.8 * CS, 136 - 22.5 * CS, 1.5, '#e8d070', 0.3);
   }
 
+  // The first train into Dolwyddelan, 1879: a 2-4-0 tender engine and two carriages in plum and cream,
+  // running on the far line behind the island platform. x is the front buffer; y = 116.5 is the rail.
+  var TRAIN_STOP = 238;
   function trainAt(x) {
-    g.save(); g.translate(x, 32);
-    rrect(g, 0, 112, 42, 20, 2, '#2a3a2a', 0.5);
-    rect(g, 30, 100, 14, 32, '#1f2a1f', 0.5); rect(g, 33, 103, 8, 7, '#ffe7a3', 0.3);
-    rect(g, 6, 102, 5, 10, '#1f2a1f', 0.4); rrect(g, 4, 100, 9, 2.4, 1, '#c9a24a', 0.3);
-    circle(g, 2, 122, 1.8, '#ffe7a3');
-    [10, 22, 34].forEach(function (wx) { circle(g, wx, 133, 4.4, '#7a1f1f', 0.45); circle(g, wx, 133, 1.4, '#c9a24a'); });
-    rrect(g, 48, 108, 52, 24, 2, '#6a2a2a', 0.5); for (var wn = 0; wn < 4; wn++) rrect(g, 52 + wn * 12, 112, 8, 8, 1, '#ffe7a3', 0.3);
-    [58, 90].forEach(function (wx) { circle(g, wx, 133, 3.6, '#2a2420', 0.4); });
+    var y = 116.5, rot = -x / 8.5;
+    g.save(); g.translate(x, y);
+    function wheel(cx, r, spokes) {
+      circle(g, cx, -r, r, '#3a2a22', 0.5); circle(g, cx, -r, r - 1, '#7a1f1f');
+      g.strokeStyle = '#c9a24a'; g.lineWidth = 0.45;
+      for (var k = 0; k < spokes; k++) { var a = rot * (8.5 / r) + k / spokes * Math.PI * 2; g.beginPath(); g.moveTo(cx, -r); g.lineTo(cx + Math.cos(a) * (r - 1.2), -r + Math.sin(a) * (r - 1.2)); g.stroke(); }
+      circle(g, cx, -r, r * 0.22, '#c9a24a', 0.3);
+    }
+    function carriage(cx) {
+      var L = 62;
+      rrect(g, cx, -36, L, 3, 1.5, '#6e6a72', 0.4);
+      for (var lp = 0; lp < 3; lp++) rect(g, cx + 10 + lp * 20, -38.4, 2.4, 2.4, '#4a4650', 0.25);
+      rect(g, cx + 1, -33, L - 2, 9, '#ece4cc', 0.45);
+      rect(g, cx + 1, -24, L - 2, 11, '#5a2338', 0.45);
+      for (var d = 0; d < 4; d++) {
+        var dx = cx + 3 + d * 15;
+        rect(g, dx, -32, 12, 7, '#2a2a36', 0.3); rect(g, dx + 1, -31, 4.5, 5.5, '#ffe7a3'); rect(g, dx + 6.5, -31, 4.5, 5.5, '#ffe7a3');
+        g.strokeStyle = '#c9a24a'; g.lineWidth = 0.35; g.strokeRect(dx, -23, 12, 9);
+        circle(g, dx + 10.4, -18.5, 0.5, '#c9a24a');
+      }
+      rect(g, cx, -13, L, 2, '#2a2420', 0.3);
+      [cx + 10, cx + 31, cx + 52].forEach(function (wx) { wheel(wx, 4.6, 6); });
+      rect(g, cx - 3, -11.5, 3, 1.2, '#2a2420');
+    }
+    // carriages first, so the engine overlaps their coupling
+    carriage(100); carriage(166);
+    // tender
+    rrect(g, 66, -30, 30, 17, 1.2, '#1f3a2a', 0.5); g.strokeStyle = '#c0392b'; g.lineWidth = 0.4; g.strokeRect(68, -28, 26, 13);
+    poly(g, [[67, -30], [95, -30], [93, -33], [69, -33]]); fs(g, '#1e1e22', 0.3);
+    rect(g, 64, -13, 34, 2, '#2a2420', 0.3);
+    [72, 82, 92].forEach(function (wx) { wheel(wx, 5, 8); });
+    // running plate and buffer beam
+    rect(g, 2, -15, 63, 2.2, '#1e1e22', 0.4);
+    rect(g, -1, -17, 4, 6, '#b8302a', 0.35); circle(g, -2, -15.5, 1.3, '#2a2a30', 0.3); circle(g, -2, -12.5, 1.3, '#2a2a30', 0.3);
+    // cylinder
+    rrect(g, 4, -20, 12, 6, 1.5, '#1f3a2a', 0.4); rect(g, 5, -19, 10, 0.6, '#c9a24a');
+    // boiler
+    rrect(g, 6, -36, 42, 16, 7, '#1f3a2a', 0.5);
+    [16, 28, 40].forEach(function (bx) { rect(g, bx, -35.4, 1.2, 14.8, '#c9a24a'); });
+    rrect(g, 4, -36.5, 10, 17, 3, '#1e1e22', 0.5);
+    // chimney, dome, safety valve, whistle
+    poly(g, [[7.5, -36], [12.5, -36], [12, -52], [8, -52]]); fs(g, '#1e1e22', 0.45); rrect(g, 6.6, -54.5, 6.8, 2.8, 1, '#1e1e22', 0.4);
+    g.beginPath(); g.arc(28, -36, 4.2, Math.PI, 0); g.closePath(); fs(g, '#d8b04a', 0.4);
+    rrect(g, 40.5, -40.5, 3, 4.5, 1, '#d8b04a', 0.3); rect(g, 45, -42, 1, 6, '#d8b04a', 0.2);
+    // cab
+    rect(g, 48, -46, 16, 31, '#1f3a2a', 0.5); rrect(g, 46.5, -48, 19.5, 2.4, 1, '#1e1e22', 0.4);
+    circle(g, 52, -39, 2.2, '#ffe7a3', 0.35); rect(g, 56, -40, 7, 12, '#14141a');
+    g.strokeStyle = '#c0392b'; g.lineWidth = 0.4; g.strokeRect(49.5, -27, 13, 10);
+    rrect(g, 52, -23, 8, 3.2, 0.6, '#d8b04a', 0.25); g.fillStyle = INK; g.font = '700 2.2px Georgia, serif'; g.textAlign = 'center'; g.fillText('LLEDR', 56, -20.8);
+    // driver in the cab
+    circle(g, 59.5, -35.5, 2.2, '#f1cfb0', 0.3); g.beginPath(); g.arc(59.5, -36.2, 2.3, Math.PI, 0); g.closePath(); fs(g, '#2a2a36', 0.25);
+    // wheels: a pair of small leading wheels, two big coupled drivers under splashers
+    wheel(12, 5, 8); wheel(32, 8.5, 12); wheel(52, 8.5, 12);
+    g.beginPath(); g.arc(32, -8.5, 9.6, Math.PI, 0); g.arc(52, -8.5, 9.6, Math.PI, 0); g.lineWidth = 1.4; g.strokeStyle = '#1f3a2a'; g.stroke(); g.lineWidth = 0.4; g.strokeStyle = '#c9a24a'; g.stroke();
+    // coupling and connecting rods turn with the wheels
+    var cr = 4.2, px = Math.cos(rot) * cr, py = Math.sin(rot) * cr;
+    rrect(g, 32 + px - 1, -8.5 + py - 0.8, 22, 1.6, 0.8, '#b8b8c0', 0.25);
+    g.strokeStyle = '#a8a8b0'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(15, -17); g.lineTo(32 + px, -8.5 + py); g.stroke();
+    circle(g, 32 + px, -8.5 + py, 0.9, '#c9a24a'); circle(g, 52 + px, -8.5 + py, 0.9, '#c9a24a');
+    // a sprig of holly and a little flag on the smokebox: it is opening day, after all
+    circle(g, 3.5, -29, 1.6, '#2a6a3a', 0.25); circle(g, 3.2, -29.5, 0.5, '#c0392b');
+    rect(g, 9, -36, 0.4, -7, '#4a3a2a'); rect(g, 9.4, -43, 4, 2.6, '#c0392b', 0.2);
     g.restore();
+    // the platform lamp stands in front of the far line
+    rect(g, 230, 110, 1.4, 22, '#262a40'); poly(g, [[228, 110], [233.4, 110], [232.6, 105], [228.8, 105]]); fs(g, '#ffe3a0', 0.35);
   }
 
   function pin(x, y, label, col, dim) {
@@ -4046,9 +4105,11 @@ table.board tr.you td.st { color: #1c1733; }
     if (sc === 'meadow') { var svm = g; g = ctx; drawMeadowLife(t); g = svm; }
     if (sc === 'meadow') sheepList.forEach(function (sh) { if (!reduce) { sh.x += (sh.tx - sh.x) * 0.04; sh.y += (sh.ty - sh.y) * 0.04; } else { sh.x = sh.tx; sh.y = sh.ty; } sheep(sh.x, sh.y); });
     if (sc === 'station1879') {
-      if (!state.trainArrived) { trainX -= reduce ? 400 : 0.9; var nowc = performance.now(); if (nowc - (window._chuff || 0) > 320) { window._chuff = nowc; sfx('chuff'); } if (trainX <= 214) { trainX = 214; state.trainArrived = true; updateGoal(); sfx('whistle'); } }
+      if (!state.trainArrived) { trainX -= reduce ? 400 : 0.9; var nowc = performance.now(); if (nowc - (window._chuff || 0) > 320) { window._chuff = nowc; sfx('chuff'); } if (trainX <= TRAIN_STOP) { trainX = TRAIN_STOP; state.trainArrived = true; updateGoal(); sfx('whistle'); } }
       trainAt(trainX);
-      if (!reduce && Math.random() < 0.4) { ctx.globalAlpha = 0.35; circle(ctx, trainX + 8.5, 128 - Math.random() * 6, 2 + Math.random() * 2, '#e8e8f0'); ctx.globalAlpha = 1; }
+      if (!reduce && Math.random() < (state.trainArrived ? 0.15 : 0.45)) puffs.push({ x: trainX + 10, y: 116.5 - 55, a: 0.55, r: 2, vx: state.trainArrived ? 0.05 : 0.5 });
+      puffs.forEach(function (p) { if (!reduce) { p.y -= 0.18; p.x += p.vx; p.a -= 0.006; p.r += 0.06; } }); puffs = puffs.filter(function (p) { return p.a > 0; });
+      puffs.forEach(function (p) { ctx.globalAlpha = p.a; circle(ctx, p.x, p.y, p.r, '#e8e8f0'); }); ctx.globalAlpha = 1;
       station1879People();
     }
     if (SCENES[sc].outdoor) {
