@@ -2482,7 +2482,8 @@ table.board tr.you td.st { color: #1c1733; }
     chris: function () {
       var s = state;
       return { start: { intro: [['Chris', 'Alright? Need something shifting?']], opts: [
-        { t: 'Thanks, Big Chris.', once: true, say: [['Chris', 'Medium Chris, if you don\u2019t mind.'], ['Chris', 'Lost three stone. Big Chris has retired. Medium Chris is the new, improved model.']] },
+        { t: 'What are you doing out on Christmas Eve?', once: true, say: [['Chris', 'Delivering. Logs, mostly. And one sofa that would not go up the stairs.'], ['Chris', 'It is in the back of the truck. If you need a sit down.']] },
+        { t: 'Thanks, Big Chris.', once: true, say: [['Chris', 'Little Chris, if you don\u2019t mind.'], ['Chris', 'Big Chris has retired. Little Chris is the new, improved model.']] },
         { t: 'What do we call the truck now?', once: true, say: [['Chris', 'Still Big Truck.'], ['Chris', 'Some things are sacred.']] },
         { t: 'Got anything for easing out something stuck?', if: function () { return !s.crowbar && !s.star; }, do: function () { s.crowbar = true; }, say: [['Chris', 'Have I got a crowbar? Course I have.'], ['Chris', 'Bring it back. It has sentimental value.']], after: function () { give('crowbar'); } },
         { t: "That's a big truck.", once: true, say: [['Chris', 'Biggest in the valley.'], ['Chris', "Don't tell the council."]] },
@@ -2563,7 +2564,7 @@ table.board tr.you td.st { color: #1c1733; }
         { t: "What are you lighting all the candles for?", once: true, say: [['Vicar', 'Tradition. The Plygain was sung by candlelight long before anyone had electricity.'], ['Vicar', 'Which, given the state of the village power, may be just as well.']] },
         { t: 'Do you get on with the chapel?', once: true, say: [['Vicar', 'The chapel?'], ['Vicar', 'We don\u2019t talk about the chapel.'], ['Vicar', 'I will pray for it, though. Quietly. From over here.']] },
         { t: 'Does anything ever change in here?', once: true, say: [['Vicar', 'We got a new kettle in 2009. There were complaints.']] },
-        { t: "Can you help me light the village tree?", once: true, say: [['Vicar', 'I can pray for it.'], ['Vicar', 'I would also try Medium Chris. He has tools. Prayer has fewer.']] },
+        { t: "Can you help me light the village tree?", once: true, say: [['Vicar', 'I can pray for it.'], ['Vicar', 'I would also try Little Chris. He has tools. Prayer has fewer.']] },
         { t: "What's the strangest thing that's happened here?", once: true, say: [['Vicar', 'Last year someone swore they had seen a woman in a shawl hiding something behind the dragon carving.'], ['Vicar', 'In 1870s clothes. On Christmas Eve.'], ['You', '…Must have been the cider.']] },
         BYE('See you at the Plygain!')
       ] } };
@@ -3181,7 +3182,7 @@ table.board tr.you td.st { color: #1c1733; }
       L.push(spot(78, 146, 14, 14, 'Practice barrel', function () { say([['', 'A barrel left out for race practice.'], ['Urien', 'Do not roll it into the road. We have lost three that way.']]); }));
       L.push(spot(245, 94, 15, 22, 'Pub sign', function () { say([['', 'The Gwydyr sign shows the castle, guarding the valley.']]); }));
       if (s.act >= 5) {
-        L.push(spot(6, 140, 64, 34, "Medium Chris and Big Truck", function () { convo('chris'); }));
+        L.push(spot(6, 140, 64, 34, "Little Chris and Big Truck", function () { convo('chris'); }));
         if (!s.starOn) L.push(spot(230, 112, 20, 32, 'Jason and his hawk', function () { convo('jason'); }, function (it) {
           if (it === 'giblets') { take('giblets'); s.hawkFed = true; say([['Jason', 'Giblets! Her favourite.'], ['', 'The hawk gulps them down in three bites and fluffs up, very pleased with herself.'], ['Jason', "She'll do anything for you now. Within reason."]]); return; }
           if (it === 'star' && !s.hawkFed) { say([['', 'The hawk looks at the star, then at you, then turns her back.'], ['Jason', "She won't work on an empty stomach. She's on strike till she's had her tea."]]); return; }
@@ -3489,7 +3490,7 @@ table.board tr.you td.st { color: #1c1733; }
           ['Ali', 'Nobody move that tree. It is finally right.'],
           ['Jon R', 'Lit at 17:42.'], ['Jon R', '17:43.'], ['Jon R', 'We will need the photograph.'],
           ['Terrace resident', 'Socket Number One. Grandad would be proud. I will update the ledger.'],
-          ['Chris', 'Three cheers! Big ones. I can still do big cheers.'],
+          ['Chris', 'Three cheers! Big ones. Little Chris can still do big cheers.'],
           ['', 'Pete rings his bike bell. It plays Jingle Bells, slightly flat.'],
           ['Vicar', 'Plygain at six! All of you!'], ['', 'Nobody says no. Several people say "probably".'],
           ['', 'At the back of the crowd, a sheep is staring at you. It looks oddly familiar.']
@@ -3545,7 +3546,7 @@ table.board tr.you td.st { color: #1c1733; }
     clearSave();
     var mg = $('mg');
     var hintsTxt = !lastResult.hints ? T('no hints') : lastResult.hints === 1 ? T('1 hint') : TF('{n} hints', { n: lastResult.hints });
-    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + TF('{score} points · {level} · {time} · {hints}', { score: lastResult.score, level: T(DIFFS[lastResult.diff].label), time: fmtTime(lastResult.ms), hints: hintsTxt }) + '</p><div class="board-post" id="boardPost"></div><p>' + T('Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.') + '</p><p style="font-size:14px;color:var(--muted)">' + (playerName === 'You' ? T('Starring Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Edwin, the two Jon Rs and one very determined sheep.') : TF('Starring {player} as the time traveller, with Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Edwin, the two Jon Rs and one very determined sheep.', { player: esc(playerName) })) + '</p><div><button class="bigbtn" id="againBtn">' + T('Play again') + '</button></div>';
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p class="final-score">★ ' + TF('{score} points · {level} · {time} · {hints}', { score: lastResult.score, level: T(DIFFS[lastResult.diff].label), time: fmtTime(lastResult.ms), hints: hintsTxt }) + '</p><div class="board-post" id="boardPost"></div><p>' + T('Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.') + '</p><p style="font-size:14px;color:var(--muted)">' + (playerName === 'You' ? T('Starring Urien, Namthip, Will, Ali, the Vicar, Big (now Little) Chris, Jason (and the hawk), Pete, Edwin, the two Jon Rs and one very determined sheep.') : TF('Starring {player} as the time traveller, with Urien, Namthip, Will, Ali, the Vicar, Big (now Little) Chris, Jason (and the hawk), Pete, Edwin, the two Jon Rs and one very determined sheep.', { player: esc(playerName) })) + '</p><div><button class="bigbtn" id="againBtn">' + T('Play again') + '</button></div>';
     $('overlay').hidden = false; boardPostUI($('boardPost'));
     $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
   }
@@ -3824,7 +3825,7 @@ table.board tr.you td.st { color: #1c1733; }
     }
     if (s.act === 4 && s.in1930) return !s.residentOK ? 'Talk to the moustached resident about a socket. He loves numbering and cataloguing things.' : !s.socketFitted ? 'Now tell the electricity man up the ladder.' : !s.bottleGot ? 'Talk to the resident again.' : 'Drink the 1930s cider.';
     if (s.act === 4) return s.trainArrived ? 'Talk to the two Jon Rs, then drink from their flask.' : 'Wait for the train.';
-    if (!s.star) return s.crowbar ? 'Go inside the church and use the crowbar on the carved dragon. Carefully.' : "The dragon carving is stuck. Medium Chris's truck is in the square: ask him for a tool.";
+    if (!s.star) return s.crowbar ? 'Go inside the church and use the crowbar on the carved dragon. Carefully.' : "The dragon carving is stuck. Little Chris's truck is in the square: ask him for a tool.";
     if (!s.power && s.turkeyGiven) return s.reel ? 'Use the extension reel on the end terrace house.' : 'Ali has a long extension reel in the school kitchen (Map → the school).';
     if (!s.power && s.metResident && !s.turkey && !s.flag) return 'Map to the station. Settle the Jon Rs\u2019 argument: you saw the platform in 1879.';
     if (!s.power && s.metResident && !s.turkey) return 'Use the signal flag on the railway line to stop the train.';
