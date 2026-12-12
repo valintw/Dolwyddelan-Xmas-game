@@ -2283,12 +2283,83 @@ table.board tr.you td.st { color: #1c1733; }
     music = { th: THEMES[ts[0]], style: STYLES[ts[1]], gain: gn, step: 0, next: now + 0.25 };
   }
   function scheduler() {
+    if (score && AC) scoreTick();
     if (!music || !AC) return;
     var th = music.th, e = 60 / th.tempo;
     while (music.next < AC.currentTime + 0.2) {
       var s = music.step % th.len, bar = Math.floor(s / th.bpb), p = s % th.bpb, cn = th.chords[bar];
       try { music.style(s, p, bar, music.next, th, e, CH[cn], ROOT[cn], th.at[s]); } catch (err) { }
       music.next += e; music.step++;
+    }
+  }
+
+
+  /* ---------- the big film score for the opening crawl (original) ---------- */
+  var score = null;
+  var SC_CH = { Bb: [58, 62, 65], F: [57, 60, 65], Gm: [55, 58, 62], Eb: [55, 58, 63], Cm: [55, 60, 63] };
+  var SC_ROOT = { Bb: 46, F: 41, Gm: 43, Eb: 39, Cm: 48 };
+  var SC_BARS = ['Bb', 'F', 'Gm', 'Eb', 'Bb', 'Eb', 'F', 'F', 'Gm', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'Cm', 'F'];
+  var SC_MEL = seq([
+    [[65, 1], [70, 1], [77, 6]], [[75, 1], [74, 1], [72, 1], [74, 1], [77, 4]], [[79, 3], [77, 1], [74, 2], [70, 2]], [[72, 6], [70, 1], [72, 1]],
+    [[74, 3], [70, 1], [77, 4]], [[79, 2], [82, 2], [79, 2], [75, 2]], [[77, 3], [75, 1], [74, 2], [72, 2]], [[72, 4], [69, 4]],
+    [[74, 4], [72, 2], [70, 2]], [[70, 4], [67, 4]], [[65, 2], [70, 2], [74, 4]], [[72, 8]],
+    [[74, 4], [75, 2], [77, 2]], [[79, 6], [75, 2]], [[74, 4], [72, 4]], [[72, 2], [74, 2], [72, 2], [69, 2]]
+  ]);
+  var SC_AT = {}; (function () { var pos = 0; SC_MEL.forEach(function (n) { SC_AT[pos] = n; pos += n[1]; }); })();
+  function scoreBus() {
+    var g0 = AC.createGain(), dry = AC.createGain(), wet = AC.createGain(), rv = AC.createConvolver();
+    var len = Math.floor(AC.sampleRate * 2.8), ir = AC.createBuffer(2, len, AC.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    rv.buffer = ir; dry.gain.value = 0.8; wet.gain.value = 0.38;
+    g0.connect(dry); g0.connect(rv); rv.connect(wet); dry.connect(master); wet.connect(master);
+    return g0;
+  }
+  var SCI = {
+    brass: function (m, t, d, v, o) { var f = mtof(m); voice('sawtooth', f, t, d, v, { dest: o, attack: 0.05, release: 0.25, detune: -7, filter: ['lowpass', 2000, 1.3], vib: [5.2, 0.004, 0.25] }); voice('sawtooth', f, t, d, v, { dest: o, attack: 0.05, release: 0.25, detune: 7, filter: ['lowpass', 2000, 1.3] }); voice('square', f / 2, t, d, v * 0.45, { dest: o, attack: 0.06, release: 0.25, filter: ['lowpass', 900] }); },
+    horn: function (m, t, d, v, o) { voice('sawtooth', mtof(m), t, d, v, { dest: o, attack: 0.12, release: 0.4, filter: ['lowpass', 1100, 0.9] }); },
+    strings: function (m, t, d, v, o) { var f = mtof(m); [-9, 0, 9].forEach(function (dt) { voice('sawtooth', f, t, d, v, { dest: o, attack: 0.18, release: 0.5, detune: dt, filter: ['lowpass', 2600, 0.8], vib: [5.4, 0.003, 0.3] }); }); },
+    low: function (m, t, d, v, o) { voice('sawtooth', mtof(m), t, d, v, { dest: o, attack: 0.012, pluck: d, filter: ['lowpass', 700, 1.2] }); voice('triangle', mtof(m - 12), t, d, v * 0.9, { dest: o, attack: 0.01, pluck: d }); },
+    timp: function (m, t, v, o) { voice('sine', mtof(m) * 1.02, t, 0.9, v, { dest: o, attack: 0.004, pluck: 1.1, glide: mtof(m) * 0.97 }); noise(t, 0.12, v * 0.35, { dest: o, filter: ['lowpass', 320] }); },
+    crash: function (t, v, o) { noise(t, 2.6, v, { dest: o, filter: ['highpass', 4500] }); },
+    swell: function (t, d, v, o) { noise(t, d, v, { dest: o, attack: d * 0.95, filter: ['highpass', 5000] }); }
+  };
+  function scoreStart(mode) {
+    if (!AC) return;
+    if (!score) { var bus = scoreBus(), lvl = AC.createGain(); lvl.gain.value = 0; lvl.connect(bus); score = { lvl: lvl, step: 0, next: AC.currentTime + 0.1, mode: mode, padAt: 0 }; }
+    var now = AC.currentTime;
+    score.mode = mode; score.lvl.gain.cancelScheduledValues(now); score.lvl.gain.setTargetAtTime(mode === 'full' ? 0.9 : 0.9, now, mode === 'full' ? 0.05 : 1.2);
+    if (mode === 'full') { score.step = 0; score.next = now + 0.05; SCI.crash(now + 0.05, 0.08, score.lvl); SCI.timp(SC_ROOT.Bb + 12, now + 0.05, 0.4, score.lvl); }
+  }
+  function scoreStop(fade) {
+    if (!score) return; var sc = score; score = null;
+    var now = AC.currentTime; sc.lvl.gain.cancelScheduledValues(now); sc.lvl.gain.setTargetAtTime(0, now, fade || 0.5);
+    setTimeout(function () { try { sc.lvl.disconnect(); } catch (e) {} }, 6000);
+  }
+  function scoreTick() {
+    var sc = score, e = 60 / 112 / 2, o = sc.lvl;
+    while (sc.next < AC.currentTime + 0.25) {
+      var t = sc.next;
+      if (sc.mode === 'intro') {
+        if (t >= sc.padAt) { var ch = [['Bb', 0], ['Eb', 0], ['Gm', 0], ['F', 0]][Math.floor(sc.step / 16) % 4][0]; SC_CH[ch].forEach(function (m) { SCI.strings(m, t, 4.6, 0.012, o); }); SCI.horn(SC_ROOT[ch] + 12, t, 4.6, 0.02, o); sc.padAt = t + 4.2; }
+        sc.next += e; sc.step++; continue;
+      }
+      var s = sc.step % 128, bar = Math.floor(s / 8), p = s % 8, cn = SC_BARS[bar], root = SC_ROOT[cn], chd = SC_CH[cn], n = SC_AT[s], A = bar < 8;
+      if (A) {
+        if (n) { SCI.brass(n[0], t, n[1] * e * 0.94, 0.045, o); SCI.brass(n[0] - 12, t, n[1] * e * 0.94, 0.03, o); }
+        if (p === 0) { chd.forEach(function (m) { SCI.horn(m, t, e * 7.6, 0.016, o); SCI.strings(m + 12, t, e * 7.8, 0.006, o); }); }
+        SCI.low([root, root, root + 12, root, root + 7, root, root + 12, root + 7][p], t, e * 0.8, 0.06, o);
+        if (p === 0 || p === 4) SCI.timp(root + (p ? 19 : 12), t, p ? 0.22 : 0.32, o);
+        if (bar === 7 && p >= 4) { for (var r = 0; r < 4; r++) SCI.timp(SC_ROOT.F + 12, t + r * e / 4, 0.1 + p * 0.02, o); }
+        if (bar === 0 && p === 0) SCI.crash(t, 0.06, o);
+        if (bar === 7 && p === 0) SCI.swell(t, e * 8, 0.05, o);
+        if (bar === 7 && p === 7) SCI.crash(t + e, 0.07, o);
+      } else {
+        if (n) { SCI.strings(n[0], t, n[1] * e * 0.98, 0.016, o); voice('sine', mtof(n[0] + 12), t, n[1] * e, 0.025, { dest: o, attack: 0.1, release: 0.3, vib: [4.8, 0.005, 0.2] }); }
+        if (p === 0) { chd.forEach(function (m) { SCI.strings(m, t, e * 7.8, 0.008, o); SCI.horn(m - 12, t, e * 7.6, 0.012, o); }); SCI.low(root, t, e * 3.5, 0.07, o); SCI.timp(root + 12, t, bar === 8 ? 0.28 : 0.12, o); }
+        if (p === 4) SCI.low(root + 7, t, e * 3.5, 0.05, o);
+        if (bar === 15) { SCI.low([root, root, root + 12, root, root + 7, root, root + 12, root + 7][p], t, e * 0.8, 0.06, o); if (p === 0) SCI.swell(t, e * 8, 0.07, o); if (p >= 4) for (var r2 = 0; r2 < 4; r2++) SCI.timp(SC_ROOT.F + 12, t + r2 * e / 4, 0.12 + p * 0.03, o); }
+      }
+      sc.next += e; sc.step++;
     }
   }
 
@@ -2760,7 +2831,7 @@ table.board tr.you td.st { color: #1c1733; }
     function takeName() { liveOptIn = !!SCORES_URL && $('crawlLive').checked; try { localStorage.setItem('dolwyddelanLive', liveOptIn ? '1' : '0'); } catch (e) {} goFull(); var v = ($('crawlName').value || '').replace(/\s+/g, ' ').trim().slice(0, 20); playerName = v || 'You'; try { localStorage.setItem('dolwyddelanName', playerName); } catch (e) {} }
     function finish() {
       if (finished) return; finished = true;
-      timers.forEach(clearTimeout); c.hidden = true; busy = false;
+      timers.forEach(clearTimeout); c.hidden = true; busy = false; scoreStop(0.6);
       if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4);
       done();
     }
@@ -2772,7 +2843,7 @@ table.board tr.you td.st { color: #1c1733; }
       if (finished || $('crawlSkip').disabled) return;
       $('crawlSkip').disabled = true; $('crawlSkip').style.visibility = 'hidden'; timers.forEach(clearTimeout);
       ['crawlPro', 'crawlFar', 'crawlTitle'].forEach(function (id) { $(id).classList.remove('go'); $(id).style.opacity = 0; });
-      sfx('warp');
+      sfx('warp'); scoreStop(0.35);
       if (!reduce) $('crawlView').classList.add('collapse');
       setTimeout(function () { cancelAnimationFrame(raf); $('crawlWise').classList.add('on'); }, reduce ? 0 : 1250);
       setTimeout(finish, reduce ? 1800 : 3400);
@@ -2791,16 +2862,17 @@ table.board tr.you td.st { color: #1c1733; }
     }
     $('crawlName').onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Enter') $('crawlGo').click(); };
     $('crawlName').onclick = function (e) { e.stopPropagation(); };
-    $('crawlCont').onclick = function (e) { e.stopPropagation(); audioInit(); goFull(); finished = true; c.hidden = true; busy = false; if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4); resume(sv); };
+    $('crawlCont').onclick = function (e) { e.stopPropagation(); audioInit(); goFull(); finished = true; c.hidden = true; busy = false; scoreStop(0.3); if (musicBus) musicBus.gain.setTargetAtTime(0.5, AC.currentTime, 0.4); resume(sv); };
     $('crawlGo').onclick = function (e) {
       e.stopPropagation(); audioInit(); if (!liveOK()) return; takeName(); clearSave();
       if (musicBus) musicBus.gain.setTargetAtTime(0, AC.currentTime, 0.05);
-      $('crawlStart').hidden = true; crawling = true;
+      $('crawlStart').hidden = true; crawling = true; scoreStart(reduce ? 'full' : 'intro');
       if (reduce) { for (var i = 0; i < RAMBLE.length; i++) { var p = document.createElement('p'); p.textContent = ramble(i); $('crawlText').appendChild(p); } return; }
       var P = 11000;
       $('crawlPro').classList.add('go');
       timers.push(setTimeout(function () { $('crawlFar').classList.add('go'); }, P));
-      timers.push(setTimeout(function () { sfx('fanfare'); $('crawlTitle').classList.add('go'); }, P + 5600));
+      timers.push(setTimeout(function () { sfx('fanfare'); scoreStop(0.8); $('crawlTitle').classList.add('go'); }, P + 5600));
+      timers.push(setTimeout(function () { scoreStart('full'); }, P + 5600 + 4300));
       timers.push(setTimeout(crawlOn, P + 7200));
     };
   }
