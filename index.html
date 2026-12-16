@@ -823,7 +823,7 @@ table.board tr.you td.st { color: #1c1733; }
   }
 
   /* ---------- extra drawing ---------- */
-  var CS = 1.4;
+  var CS = 1.8;
   function person(x, y, o) {
     o = o || {};
     var s = (o.s || 1) * CS, coat = o.coat || '#3b5fa0', skin = o.skin || '#f1cfb0', legs = o.legs || '#23263a';
@@ -831,24 +831,32 @@ table.board tr.you td.st { color: #1c1733; }
     ellipse(g, 0, 0.4, 5.5, 1, 'rgba(30,30,60,0.25)');
     if (o.dress) { poly(g, [[-5, 0], [5, 0], [3.5, -11], [-3.5, -11]]); fs(g, o.dress, 0.4); }
     else { rrect(g, -3.4, -7, 2.8, 7, 0.8, legs); rrect(g, 0.6, -7, 2.8, 7, 0.8, legs); }
+    if (o.dress) { ellipse(g, -1.8, -0.3, 1.6, 0.7, '#1a1a22'); ellipse(g, 1.8, -0.3, 1.6, 0.7, '#1a1a22'); }
+    else { rrect(g, -3.8, -1.3, 3.4, 1.6, 0.7, o.shoes || '#1a1a22'); rrect(g, 0.4, -1.3, 3.4, 1.6, 0.7, o.shoes || '#1a1a22'); }
     rrect(g, -4.6, -16, 9.2, 10, 2.2, coat, 0.45);
+    if (!o.dress) { g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(0, -14.6); g.lineTo(0, -6.4); g.stroke(); circle(g, 0.9, -12.6, 0.36, 'rgba(0,0,0,0.3)'); circle(g, 0.9, -9.8, 0.36, 'rgba(0,0,0,0.3)'); }
+    poly(g, [[-2.2, -15.9], [0, -13.8], [2.2, -15.9]]); fs(g, 'rgba(0,0,0,0.16)');
     if (o.apron) rrect(g, -3.2, -12.5, 6.4, 7.5, 1, o.apron);
     if (o.waistcoat) { poly(g, [[-2.5, -15.5], [2.5, -15.5], [1.6, -8], [-1.6, -8]]); fs(g, o.waistcoat); }
     if (o.shawl) { poly(g, [[-5, -15], [5, -15], [0, -9]]); fs(g, o.shawl, 0.35); }
     if (o.noArms) {}
     else if (o.armUp) { rrect(g, 3.6, -22, 2.4, 8, 1.1, coat, 0.35); circle(g, 4.8, -22.5, 1.5, o.glove || '#6b4a30', 0.3); }
-    else rrect(g, 3.6, -15, 2.2, 7, 1, coat, 0.35);
-    if (!o.noArms) rrect(g, -5.8, -15, 2.2, 7, 1, coat, 0.35);
+    else { rrect(g, 3.6, -15, 2.2, 7, 1, coat, 0.35); circle(g, 4.7, -7.8, 1.05, o.glove || skin, 0.3); }
+    if (!o.noArms) { rrect(g, -5.8, -15, 2.2, 7, 1, coat, 0.35); circle(g, -4.7, -7.8, 1.05, o.glove || skin, 0.3); }
     if (o.scarf) rrect(g, -3.6, -16.6, 7.2, 1.8, 0.8, o.scarf, 0.25);
+    circle(g, -3.5, -19.8, 0.9, skin, 0.3); circle(g, 3.5, -19.8, 0.9, skin, 0.3);
     circle(g, 0, -20, 3.6, skin, 0.45);
+    circle(g, -2.1, -19.1, 0.75, 'rgba(232,120,110,0.3)'); circle(g, 2.1, -19.1, 0.75, 'rgba(232,120,110,0.3)');
     if (o.beard) { g.beginPath(); g.arc(0, -19.5, 3.4, 0.1, Math.PI - 0.1); g.closePath(); fs(g, o.beard, 0.3); }
-    circle(g, -1.2, -20.4, 0.4, INK); circle(g, 1.2, -20.4, 0.4, INK);
+    circle(g, -1.2, -20.4, 0.45, INK); circle(g, 1.2, -20.4, 0.45, INK); circle(g, -1.05, -20.55, 0.14, '#fff'); circle(g, 1.35, -20.55, 0.14, '#fff');
+    ellipse(g, 0, -19.7, 0.45, 0.55, 'rgba(150,80,60,0.4)');
+    g.strokeStyle = o.beard || o.hair || '#4a3424'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(-1.9, -21.5); g.lineTo(-0.6, -21.7); g.moveTo(0.6, -21.7); g.lineTo(1.9, -21.5); g.stroke();
     if (!o.beard) { g.beginPath(); g.arc(0, -19.2, 1.2, 0.3, Math.PI - 0.3); g.lineWidth = 0.35; g.strokeStyle = INK; g.stroke(); }
     var hair = o.hair || '#4a3424';
     if (o.hat === 'bobble') { g.beginPath(); g.arc(0, -21, 3.8, Math.PI, 0); g.closePath(); fs(g, o.hatCol || '#c0392b', 0.35); circle(g, 0, -25, 1.1, '#fff', 0.3); }
     else if (o.hat === 'top') { rect(g, -2.8, -30, 5.6, 7, o.hatCol || '#1f1f26', 0.35); rrect(g, -4.6, -23.6, 9.2, 1.4, 0.6, o.hatCol || '#1f1f26', 0.3); }
     else if (o.hat === 'cap') { g.beginPath(); g.arc(0, -21.2, 3.7, Math.PI, 0); g.closePath(); fs(g, o.hatCol || '#5a5048', 0.35); rrect(g, -1, -22.2, 5.6, 1.3, 0.6, o.hatCol || '#5a5048', 0.3); }
-    else if (o.hat === 'bonnet') { g.beginPath(); g.arc(0, -20.5, 4.2, Math.PI * 0.9, Math.PI * 2.1); g.closePath(); fs(g, o.hatCol || '#e8e2d8', 0.3); }
+    else if (o.hat === 'bonnet') { g.beginPath(); g.arc(0, -20, 4.4, Math.PI * 0.95, Math.PI * 2.05); g.arc(0, -20.6, 3.2, Math.PI * 2.05, Math.PI * 0.95, true); g.closePath(); fs(g, o.hatCol || '#e8e2d8', 0.3); g.strokeStyle = o.hatCol || '#e8e2d8'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-3.8, -18.4); g.lineTo(-1.2, -16.4); g.moveTo(3.8, -18.4); g.lineTo(1.2, -16.4); g.stroke(); }
     else if (o.hat !== 'none') { g.beginPath(); g.arc(0, -20.8, 3.7, Math.PI * 1.05, Math.PI * 1.95); g.lineWidth = 2; g.strokeStyle = hair; g.stroke(); }
     if (o.hawk) {
       ellipse(g, 5, -26, 2.2, 3, '#7a5534', 0.35); circle(g, 5.3, -29.4, 1.5, '#8a6440', 0.3);
@@ -1780,8 +1788,8 @@ table.board tr.you td.st { color: #1c1733; }
   function drawAliK(t) {
     var x = aliK.x, y = 154, bob = aliK.mode === 'walk' ? Math.abs(Math.sin(x * 0.9)) * 0.6 : 0;
     person(x, y - bob, { coat: '#f2f2f6', hair: '#5a3a2a', apron: '#7a5a9a', armUp: aliK.tray && aliK.mode !== 'chat', glove: '#f1cfb0' });
-    rrect(g, x - 3.6, y - 37 - bob, 7.2, 5, 2, '#ffffff', 0.35); ellipse(g, x, y - 37.5 - bob, 5, 2.2, '#ffffff', 0.35);
-    if (aliK.tray && aliK.mode !== 'chat') { var tx = x + aliK.dir * 2, ty = y - 32 * 1.0 - bob; rect(g, tx - 8, ty, 16, 1.4, '#9aa0ad', 0.3); for (var p = 0; p < 3; p++) { g.beginPath(); g.arc(tx - 5 + p * 5, ty, 2.2, Math.PI, 0); g.closePath(); fs(g, '#4a2a1a', 0.25); ellipse(g, tx - 5 + p * 5, ty - 1.8, 1.4, 0.6, '#f4ecd8'); } }
+    rrect(g, x - 3.6, y - 26.4 * CS - bob, 7.2, 5, 2, '#ffffff', 0.35); ellipse(g, x, y - 26.8 * CS - bob, 5, 2.2, '#ffffff', 0.35);
+    if (aliK.tray && aliK.mode !== 'chat') { var tx = x + aliK.dir * 2, ty = y - 23.4 * CS - bob; rect(g, tx - 8, ty, 16, 1.4, '#9aa0ad', 0.3); for (var p = 0; p < 3; p++) { g.beginPath(); g.arc(tx - 5 + p * 5, ty, 2.2, Math.PI, 0); g.closePath(); fs(g, '#4a2a1a', 0.25); ellipse(g, tx - 5 + p * 5, ty - 1.8, 1.4, 0.6, '#f4ecd8'); } }
     if (!reduce && Math.random() < 0.08) puffs.push({ x: 24 + Math.floor(Math.random() * 3) * 36, y: 50, a: 0.35, r: 1.4, vx: (Math.random() - 0.5) * 0.06 });
   }
   function kitchenFolk() {
@@ -4139,20 +4147,29 @@ table.board tr.you td.st { color: #1c1733; }
     g.save(); g.translate(me.x, me.y); g.scale(me.face * CS, CS);
     ellipse(g, 0, 0.4, 5.5, 1, 'rgba(30,30,60,0.28)');
     rrect(g, -3.4 + swing, -7, 2.8, 7, 0.8, '#22263a'); rrect(g, 0.6 - swing, -7, 2.8, 7, 0.8, '#22263a');
+    rrect(g, -3.6 + swing, -1.3, 3.6, 1.6, 0.7, '#5a3a22'); rrect(g, 0.4 - swing, -1.3, 3.6, 1.6, 0.7, '#5a3a22');
     g.translate(0, -bob);
     rrect(g, -4.6, -16, 9.2, 10, 2.2, '#2e62a8', 0.45);
+    g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(0.4, -14.6); g.lineTo(0.4, -6.4); g.stroke();
+    for (var zb = 0; zb < 3; zb++) rect(g, 0.1, -13.6 + zb * 2.4, 0.6, 0.6, '#c9d2e4');
     rrect(g, -5.8, -15, 2.2, 7, 1, '#2e62a8', 0.35); rrect(g, 3.6, -15, 2.2, 7, 1, '#2e62a8', 0.35);
+    circle(g, -4.7, -7.8, 1.05, '#c0392b', 0.3); circle(g, 4.7, -7.8, 1.05, '#c0392b', 0.3);
     rrect(g, -3.6, -16.6, 7.2, 1.8, 0.8, '#e8bb3c', 0.25); rrect(g, -2.6, -15.4, 1.6, 5, 0.6, '#e8bb3c', 0.25);
+    for (var zs = 0; zs < 2; zs++) rect(g, -2.6, -11.2 + zs * 0.9, 1.6, 0.35, '#c0392b');
+    circle(g, -3.1, -19.8, 0.9, '#f3cfae', 0.3);
     circle(g, 0.4, -20, 3.6, '#f3cfae', 0.45);
-    circle(g, 1.6, -20.4, 0.42, INK); circle(g, -0.6, -20.4, 0.42, INK);
+    circle(g, 2.5, -19.1, 0.75, 'rgba(232,120,110,0.3)'); circle(g, -1.5, -19.1, 0.75, 'rgba(232,120,110,0.3)');
+    circle(g, 1.6, -20.4, 0.45, INK); circle(g, -0.6, -20.4, 0.45, INK); circle(g, 1.75, -20.55, 0.14, '#fff'); circle(g, -0.45, -20.55, 0.14, '#fff');
+    ellipse(g, 0.6, -19.7, 0.45, 0.55, 'rgba(150,80,60,0.4)');
     g.beginPath(); g.arc(0.6, -19.2, 1.1, 0.3, Math.PI - 0.3); g.lineWidth = 0.35; g.strokeStyle = INK; g.stroke();
     g.beginPath(); g.arc(0.4, -21, 3.8, Math.PI, 0); g.closePath(); fs(g, '#cc3b30', 0.35);
+    rrect(g, -3.5, -21.8, 7.8, 1.6, 0.7, '#e9e4dc', 0.3);
     circle(g, 0.4, -25, 1.1, '#fff', 0.3);
     g.restore();
   }
   /* ---------- input ---------- */
   function toScene(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
-  function hit(p) { var L = spots(), best = null, ba = 1e9; for (var i = L.length - 1; i >= 0; i--) { var sp = L[i], tall = !sp.exit && !sp.pin && sp.w <= 40 && sp.h >= 20, top = sp.y - (tall ? 12 : 0), pad = tall ? 3 : 0; if (p.x >= sp.x - pad && p.x <= sp.x + sp.w + pad && p.y >= top && p.y <= sp.y + sp.h) { if (sp.exit || sp.pin) return sp; var ar = sp.w * sp.h; if (ar < ba) { ba = ar; best = sp; } } } return best; }
+  function hit(p) { var L = spots(), best = null, ba = 1e9; for (var i = L.length - 1; i >= 0; i--) { var sp = L[i], tall = !sp.exit && !sp.pin && sp.w <= 40 && sp.h >= 20, top = sp.y - (tall ? 18 : 0), pad = tall ? 3 : 0; if (p.x >= sp.x - pad && p.x <= sp.x + sp.w + pad && p.y >= top && p.y <= sp.y + sp.h) { if (sp.exit || sp.pin) return sp; var ar = sp.w * sp.h; if (ar < ba) { ba = ar; best = sp; } } } return best; }
   function handleTap(e) {
     if (busy) return;
     if (queue.length || afterQueue) { next(); return; }
