@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   const cv = p.locator('canvas'); await p.waitForTimeout(300); await p.fill('#crawlName', 'Megan'); await p.click('#crawlSkip');
   const box = await cv.boundingBox();
   const W = async (ms) => p.waitForTimeout(ms);
-  const tap = async (x, y) => { await p.mouse.click(box.x + x / 320 * box.width, box.y + y / 180 * box.height); await W(2900); };
+  const tap = async (x, y) => { if (!(await p.$eval('#intertitle', e => e.hidden)) && !(await p.$$eval('#itChoices > *', e => e.length))) { await p.mouse.click(box.x + x / 320 * box.width, box.y + y / 180 * box.height); await W(400); } await p.mouse.click(box.x + x / 320 * box.width, box.y + y / 180 * box.height); await W(2900); };
   const drain = async () => { for (let i = 0; i < 40; i++) { const more = await p.$eval('#more', e => e.textContent); const itm = await p.$eval('#itMore', e => e.textContent); const itOpen = !(await p.$eval('#intertitle', e => e.hidden)); const ch = await p.$$eval('#choices > *, #itChoices > *', e => e.length); if (ch) break; if (itOpen) { if (itm.includes('continue')) { await p.click('#dialogue'); await W(60); continue; } await p.click('#intertitle'); await W(60); break; } if (!more || !more.includes('Tap')) break; await p.click('#dialogue'); await W(60); } };
   const scene = () => p.$eval('#sceneName', e => e.textContent);
   const goal = () => p.$eval('#goal', e => e.textContent);

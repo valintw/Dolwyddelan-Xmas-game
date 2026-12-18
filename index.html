@@ -4190,11 +4190,14 @@ table.board tr.you td.st { color: #1c1733; }
   /* ---------- input ---------- */
   function toScene(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
   function hit(p) { var L = spots(), best = null, ba = 1e9; for (var i = L.length - 1; i >= 0; i--) { var sp = L[i], tall = !sp.exit && !sp.pin && sp.w <= 40 && sp.h >= 20, top = sp.y - (tall ? 18 : 0), pad = tall ? 3 : 0; if (p.x >= sp.x - pad && p.x <= sp.x + sp.w + pad && p.y >= top && p.y <= sp.y + sp.h) { if (sp.exit || sp.pin) return sp; var ar = sp.w * sp.h; if (ar < ba) { ba = ar; best = sp; } } } return best; }
+  var tapSwallow = false;
   function handleTap(e) {
     if (busy) return;
-    if (queue.length || afterQueue) { next(); return; }
+    if (queue.length || afterQueue) { tapSwallow = false; next(); return; }
     if ($('choices').children.length || $('itChoices').children.length) return;
-    if (itOpen) itHide();
+    // A tap that only closes a line laid over the picture does not also reach a hotspot underneath.
+    if (itOpen) { itHide(); tapSwallow = false; return; }
+    if (tapSwallow) { tapSwallow = false; return; }
     var pt = toScene(e), sp = hit(pt);
     if (!sp) { if (FLOOR[state.scene]) walkTo(pt.x, pt.y); return; }
     var it = state.sel;
@@ -4210,7 +4213,7 @@ table.board tr.you td.st { color: #1c1733; }
     var sp = hit(toScene(e)); if (sp && !sp.exit && !sp.pin) hoverSp = sp;
     if (sp) status(state.sel ? TF('Use <b>{item}</b> on <b>{thing}</b>', { item: T(ITEMS[state.sel].name), thing: T(sp.name) }) : '<b>' + T(sp.name) + '</b>'); else status();
   });
-  $('intertitle').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON' || busy && !cut) return; if (cut) return; if (queue.length || afterQueue) next(); else if (!$('itChoices').children.length) { itHide(); handleTap(e); } });
+  $('intertitle').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON' || busy && !cut) return; if (cut) return; if (queue.length || afterQueue) next(); else if (!$('itChoices').children.length) itHide(); });
   $('soundBtn').addEventListener('click', function () { audioInit(); setSound(!soundOn); this.setAttribute('aria-pressed', soundOn); this.classList.toggle('sel', soundOn); this.textContent = soundOn ? T('Sound on') : T('Sound off'); });
   document.addEventListener('pointerdown', function () { audioInit(); }, true);
   $('dialogue').addEventListener('click', function () { if (queue.length) next(); else if (afterQueue && !$('choices').children.length) next(); });
@@ -4274,7 +4277,7 @@ table.board tr.you td.st { color: #1c1733; }
     grab.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!sh.classList.contains('open')); } });
     // Using a control or picking an item puts the sheet away so you can see the picture.
     sh.addEventListener('click', function (e) { if (mq.matches && e.target.tagName === 'BUTTON' && e.composedPath().some(function (n) { return n.id === 'inv' || (n.classList && n.classList.contains('controls')); })) setTimeout(function () { setOpen(false); }, 120); });
-    cv.addEventListener('pointerdown', function () { if (mq.matches) { setOpen(false); tuck(); } });
+    cv.addEventListener('pointerdown', function () { tapSwallow = false; if (mq.matches) { tapSwallow = sh.classList.contains('open') || (!talking() && !!$('line').textContent.trim() && !dlg.classList.contains('done')); setOpen(false); tuck(); } });
   })();
 
 
