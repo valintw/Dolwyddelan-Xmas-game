@@ -119,11 +119,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 #crawlName { justify-self: center; width: min(260px, 70vw); font: 600 18px Inter, system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; border: 2px solid #ffd23f; background: #111; color: #ffd23f; text-align: center; }
 .diff, .langs { display: flex; gap: 6px; justify-content: center; }
 .langs[hidden] { display: none; }
+.ai-note { font-size: 12px; color: #cfc8a0; text-align: center; margin: 4px auto; max-width: 34em; line-height: 1.35; }
+.ai-note[hidden] { display: none; }
+.ai-note span[lang="en"] { opacity: 0.8; }
 .langs button { font-size: 14px; padding: 3px 12px; background: transparent; color: #cfc8a0; border-color: #555; }
 .langs button[aria-checked="true"] { background: #cfc8a0; color: #1c1733; border-color: #cfc8a0; }
 .diff button { font-size: 15px; padding: 5px 14px; background: transparent; color: #cfc8a0; border-color: #555; }
 .diff button[aria-checked="true"] { background: #ffd23f; color: #1c1733; border-color: #ffd23f; }
-.crawl-start .diff-note { font-family: var(--font-body); font-size: 13px; color: #9a9478; max-width: 34ch; margin: 0 auto; min-height: 2.8em; }
+.crawl-start .diff-note { font-family: var(--font-body); font-size: 13px; color: #9a9478; max-width: 46ch; margin: 0 auto; min-height: 2.6em; line-height: 1.3; }
 .score { position: absolute; right: 10px; top: 8px; font-family: var(--font-display); font-size: 13px; color: #ffd23f; background: rgba(10, 12, 30, 0.55); padding: 3px 10px; border-radius: 999px; pointer-events: none; z-index: 2; }
 .score-pop { position: absolute; right: 14px; top: 30px; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #ffd23f; pointer-events: none; animation: scorePop 1.4s ease-out forwards; z-index: 2; }
 .score-pop.minus { color: #ff8a8a; }
@@ -157,6 +160,7 @@ table.board tr.you td.st { color: #1c1733; }
 .crawl-pro.go { animation: crawlPro 11s ease forwards; }
 @keyframes crawlPro { 0% { opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
 .crawl-start p { margin: 0; font-family: var(--font-display); font-size: clamp(13px, 2.4vw, 18px); color: #cfc8a0; }
+.crawl-start .ai-note { font-family: var(--font-body); font-size: 12px; max-width: 46ch; margin: -4px auto 0; color: #b8b290; }
 .crawl-far { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #4fc3f7; font-size: clamp(15px, 3.4vw, 28px); line-height: 1.4; opacity: 0; padding: 0 10%; }
 .crawl-far.go { animation: crawlFar 5.4s ease forwards; }
 @keyframes crawlFar { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -242,7 +246,7 @@ table.board tr.you td.st { color: #1c1733; }
     <div class="intertitle" id="intertitle" hidden><div class="it-card"><div class="it-who" id="itWho"></div><div class="it-line" id="itLine"></div><div class="it-choices" id="itChoices"></div><div class="it-more" id="itMore"></div></div></div>
     <div class="crawl" id="crawl" hidden>
       <div class="stars"></div>
-      <div class="crawl-start" id="crawlStart"><div class="langs" id="langs" role="radiogroup" aria-label="Language / Iaith" hidden><button data-l="cy" lang="cy" role="radio">Cymraeg</button><button data-l="en" lang="en" role="radio">English</button></div><label class="crawl-name" for="crawlName" data-i18n>What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name" data-i18n-attr="placeholder"><div class="diff" id="diff" role="radiogroup" aria-label="Difficulty" data-i18n-attr="aria-label"><button data-d="easy" role="radio" data-i18n>Easy</button><button data-d="medium" role="radio" data-i18n>Medium</button><button data-d="hard" role="radio" data-i18n>Hard</button></div><p class="diff-note" id="diffNote"></p><label class="live-opt" id="liveOpt" hidden><input type="checkbox" id="crawlLive"> <span data-i18n>Show my progress on the village score table</span></label><p class="live-msg" id="liveMsg"></p><button class="bigbtn" id="crawlGo" data-i18n>Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p data-i18n>Turn your sound on</p></div>
+      <div class="crawl-start" id="crawlStart"><div class="langs" id="langs" role="radiogroup" aria-label="Language / Iaith" hidden><button data-l="cy" lang="cy" role="radio">Cymraeg</button><button data-l="en" lang="en" role="radio">English</button></div><p class="ai-note" hidden><span lang="cy">Cyfieithiad gan AI ydi’r Gymraeg yma, a ’dydi o ddim wastad yn gywir.</span> <span lang="en">The Welsh is AI translated and might not always be correct.</span></p><label class="crawl-name" for="crawlName" data-i18n>What should the village call you?</label><input id="crawlName" maxlength="20" autocomplete="off" placeholder="Your name" data-i18n-attr="placeholder"><div class="diff" id="diff" role="radiogroup" aria-label="Difficulty" data-i18n-attr="aria-label"><button data-d="easy" role="radio" data-i18n>Easy</button><button data-d="medium" role="radio" data-i18n>Medium</button><button data-d="hard" role="radio" data-i18n>Hard</button></div><p class="diff-note" id="diffNote"></p><label class="live-opt" id="liveOpt" hidden><input type="checkbox" id="crawlLive"> <span data-i18n>Show my progress on the village score table</span></label><p class="live-msg" id="liveMsg"></p><button class="bigbtn" id="crawlGo" data-i18n>Press start</button><button class="crawl-cont" id="crawlCont" hidden></button><p data-i18n>Turn your sound on</p></div>
       <div class="crawl-pro" id="crawlPro"><p data-i18n>A man with too much time on his hands and a Claude subscription in his pocket decided to make a little game about his home village. This is the result of his efforts.</p><p data-i18n>Neither historically nor geographically correct, with tenuous puzzles and an even more slender grip on reality.</p><p data-i18n>Nevertheless, for your entertainment, just your entertainment, I present…</p><p data-i18n class="pro-title">the 2026 Dolwyddelan Christmas adventure game.</p></div>
       <div class="crawl-far" id="crawlFar"><div data-i18n>Not very long ago, in a village,<br>really not very far away…</div></div>
       <div class="crawl-title" id="crawlTitle"><div><span data-i18n>DOLWYDDELAN</span><small data-i18n>A CHRISTMAS ADVENTURE</small></div></div>
@@ -282,6 +286,7 @@ table.board tr.you td.st { color: #1c1733; }
     <button id="restartBtn" data-i18n>Start again</button>
     <button id="scoresBtn" hidden data-i18n>Score table</button>
   </div>
+  <p class="note ai-note" hidden><span lang="cy">Cyfieithiad gan AI ydi’r Gymraeg yma, a ’dydi o ddim wastad yn gywir.</span> <span lang="en">The Welsh is AI translated and might not always be correct.</span></p>
   <p data-i18n class="note">Tap an item in your inventory to use it on something in the picture, or to drink it.</p>
   </div>
   <div class="rotate" id="rotate" hidden><div><div class="rot-phone"></div><p data-i18n>Turn your phone sideways to play.</p><button id="rotateAnyway" data-i18n>Play upright anyway</button></div></div>
@@ -295,7 +300,7 @@ table.board tr.you td.st { color: #1c1733; }
      itself; the Welsh lives in the lang-cy block above, which
      tools/i18n/import-welsh.js fills in from lang/strings.csv. Anything not yet
      translated falls back to English. */
-  var WELSH_READY = false;   // true shows the Cymraeg / English choice on the start screen
+  var WELSH_READY = true;   // true shows the Cymraeg / English choice on the start screen
   var DICTS = { en: {}, cy: {} }, LANG = 'en', LANG_ASKED = null;
   try { DICTS.cy = JSON.parse(document.getElementById('lang-cy').textContent || '{}'); } catch (e) {}
   (function () {
@@ -321,6 +326,7 @@ table.board tr.you td.st { color: #1c1733; }
   })();
   // Fixed text on the page: elements marked data-i18n keep their English in data-en.
   function applyStatic() {
+    [].forEach.call(document.querySelectorAll('.ai-note'), function (n) { n.hidden = LANG !== 'cy'; });
     document.documentElement.lang = LANG === 'cy' ? 'cy' : 'en';
     [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
       if (el.dataset.en == null) el.dataset.en = el.innerHTML.trim();
