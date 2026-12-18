@@ -42,6 +42,18 @@ function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// Basic name filter for the village score table (English and Welsh). Not clever, just enough to stop the obvious.
+var RUDE_PART = ['fuck', 'fuk', 'fvck', 'fck', 'phuck', 'shit', 'cunt', 'kunt', 'wank', 'bollock', 'bolock', 'twat', 'nigg', 'nigga', 'fagg', 'bitch', 'whore', 'slut', 'bastard', 'bastad', 'dickhead', 'asshole', 'arsehole', 'motherf', 'cocksuck', 'jizz', 'spastic', 'retard', 'rapist', 'paedo', 'pedo', 'nonce', 'ffwc', 'ffyc', 'cachu', 'cotsyn', 'pidyn', 'twlldin', 'hitler', 'nazi'];
+var RUDE_WORD = ['cock', 'cocks', 'prick', 'piss', 'arse', 'ass', 'tits', 'titty', 'fag', 'pussy', 'rape', 'paki', 'coon', 'spaz', 'cum', 'dildo', 'porn', 'sex', 'cont', 'coc', 'bolocs'];
+function rudeName(t) {
+  var s = String(t || '').toLowerCase();
+  try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+  s = s.replace(/[0@4]/g, function (c) { return c === '0' ? 'o' : 'a'; }).replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b');
+  var words = s.split(/[^a-z]+/).filter(Boolean), flat = words.join(''), squash = flat.replace(/(.)\1+/g, '$1');
+  if (RUDE_PART.some(function (w) { return flat.indexOf(w) >= 0 || squash.indexOf(w) >= 0; })) return true;
+  return words.concat([flat]).some(function (w) { return RUDE_WORD.indexOf(w) >= 0; });
+}
+
 function cleanText_(raw, max) {
   var t = String(raw == null ? '' : raw)
     .replace(/[\u0000-\u001f\u007f<>]/g, '')
@@ -77,6 +89,7 @@ function doPost(e) {
   var lang = data.lang === 'cy' ? 'Cymraeg' : 'English';
 
   if (!name || name === 'You') return json_({ ok: false, error: 'Please give a name.' });
+  if (rudeName(name)) return json_({ ok: false, error: 'Let’s keep it friendly. Try another name.' });
   if (DIFFICULTIES.indexOf(diff) < 0) return json_({ ok: false, error: 'Unknown difficulty.' });
   if (!(score >= 0 && score <= MAX_SCORE)) return json_({ ok: false, error: 'That score does not look right.' });
   if (!(ms >= 0 && ms < 7 * 24 * 3600000)) return json_({ ok: false, error: 'That time does not look right.' });

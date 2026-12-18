@@ -1,5 +1,5 @@
 ﻿English,Welsh,Where,Notes
-Dolwyddelan Christmas Demo,Demo Nadolig Dolwyddelan,Page text,
+Dolwyddelan Christmas Adventure 2026,Antur Nadolig Dolwyddelan 2026,Page text,
 What should the village call you?,Be’ ma’r pentra am dy alw di?,Page text,
 Easy,Hawdd,Page text; Place or label,
 Medium,Canolig,Page text; Place or label,
@@ -28,7 +28,7 @@ Hint,Cliw,Page text (hintBtn); Game text,
 Show hotspots,Dangos be’ ti’n gallu’i dapio,Page text (spotsBtn),
 Start again,Dechra eto,Page text (restartBtn),
 Score table,Tabl sgoriau,Page text (scoresBtn),
-"Second draft of the working demo. The art, names and dialogue are drafts. Tap an item in your inventory to use it on something in the picture, or to drink it.","Ail ddrafft o’r demo. Drafft ydi’r lluniau, yr enwau a’r sgwrsio i gyd. Tapia rywbeth yn dy boced i’w ddefnyddio ar rywbeth yn y llun, neu i’w yfed.",Page text,
+"Tap an item in your inventory to use it on something in the picture, or to drink it.","Tapia rywbeth yn dy boced i’w ddefnyddio ar rywbeth yn y llun, neu i’w yfed.",Page text,
 Turn your phone sideways to play.,Tro dy ffôn ar ei ochr i chwarae.,Page text,
 Play upright anyway,Chwarae ar ei sefyll beth bynnag,Page text (rotateAnyway),
 Game scene,Golygfa’r gêm,Page text (aria-label),
@@ -899,6 +899,7 @@ It is about the laminated card.,Mae o am y cerdyn wedi’i lamineiddio.,"Said by
 Continue as {player},Dal ati fel {player},in showIntro(),Keep {player} exactly as written; the game fills it in.
 you,chdi,in showIntro(),"Used on its own in place of a name, when the player has not given one."
 New game,Gêm newydd,in showIntro(),
+Let’s keep it friendly. Try another name.,Cadwa fo’n glên. Tria enw arall.,in liveOK(),
 Pop your name in to go on the score table.,Rho dy enw i fynd ar y tabl sgoriau.,in liveOK(),
 "At the same time, the village has returned to its favourite subject: Japanese knotweed.","Ar yr un pryd, mae’r pentra wedi troi’n ôl at ei hoff bwnc: canclwm Japan.",Game text,
 "Knotweed was first spotted by the bridge some years ago. It has since been spotted everywhere else, including, according to one report, inside a shed that was locked at the time.","Mi welwyd canclwm gynta wrth y bont rai blynyddoedd yn ôl. Ers hynny mae o ’di cael ei weld ym mhob man arall, gan gynnwys, yn ôl un adroddiad, tu mewn i sied oedd ar glo ar y pryd.",Game text,
@@ -986,6 +987,7 @@ Close,Cau,in showBoardOverlay(),
 Stuck? Your goal is showing now.,Yn sownd? Mae dy nod di’n dangos rŵan.,"Pop-up message, in applyHelp()",
 Still stuck? The Hint button is back.,Dal yn sownd? Mae’r botwm Cliw yn ôl.,"Pop-up message, in applyHelp()",
 {h}h {m}m,{h}a {m}m,in fmtTime(),Keep {h} {m} exactly as written; the game fills them in.
+NFD,,"Game text, in rudeName()",
 love,cariad,in nm(),"Used on its own in place of a name, when the player has not given one."
 "Welcome back, traveller. Your game is where you left it.","Croeso’n ôl, deithiwr. Mae dy gêm di lle gadewist ti hi.",in resumeGame(),
 "Welcome back, {player}. Your game is where you left it.","Croeso’n ôl, {player}. Mae dy gêm di lle gadewist ti hi.",in resumeGame(),Keep {player} exactly as written; the game fills it in.

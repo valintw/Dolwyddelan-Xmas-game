@@ -1,6 +1,6 @@
-# Dolwyddelan Christmas Adventure
+# Dolwyddelan Christmas Adventure 2026
 
-A point-and-click Christmas adventure set in Dolwyddelan, made for the village website. Work in progress.
+A point-and-click Christmas adventure set in Dolwyddelan, made for the village website.
 
 On Christmas Eve, a few pints of Will's cider send you back through time, to a Dolwyddelan that never grew because Gethin Jones's viaduct was never finished. Put history right, bring the village back, and get the star on the tree so Siôn Corn can find you.
 
