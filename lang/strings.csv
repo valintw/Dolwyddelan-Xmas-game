@@ -1038,13 +1038,17 @@ The school kitchen · Ali’s domain,Cegin yr ysgol · teyrnas Ali,Place or labe
 Gorsaf Dolwyddelan · today,Gorsaf Dolwyddelan · heddiw,Place or label,
 Map · the village,Map · y pentra,Place or label,
 Map · the valley,Map · y dyffryn,Place or label,
-You,Chdi,in say(); in nextTaunt(),"Used on its own in place of a name, when the player has not given one."
-Tap to continue,Tapia i fynd ’mlaen,in next(),
-Tap to close,Tapia i gau,in next(),
-Silent film: read the title card above.,Ffilm fud: darllen y cerdyn uchod.,in next(),
-What do you say?,Be’ ti’n ddeud?,in choose(),
+You,Chdi,in whoName(); in nextTaunt(),"Used on its own in place of a name, when the player has not given one."
+Tap to continue,Tapia i fynd ’mlaen,in showLine(); Speaker name,
+Tap to close,Tapia i gau,"in showLine(); Said by Tap to continue, in relang()",
+Silent film: read the title card above.,Ffilm fud: darllen y cerdyn uchod.,"in showLine(); Said by Tap to continue, in relang()",
+What do you say?,Be’ ti’n ddeud?,in relang(); in choose(),
 Pocket,Poced,in renderInv(),
 Nothing yet,Dim byd eto,in renderInv(),
+English,English,in langBtnText(),"Language button: always shown as written, in the language it switches to. No translation needed."
+Cymraeg,Cymraeg,in langBtnText(),"Language button: always shown as written, in the language it switches to. No translation needed."
+Switch to English,Switch to English,in langBtnText(),"Language button: always shown as written, in the language it switches to. No translation needed."
+Newid i’r Gymraeg,Newid i’r Gymraeg,in langBtnText(),"Language button: always shown as written, in the language it switches to. No translation needed."
 Sound off,Sŵn i ffwrdd,in setLang(); Game text,
 "Use <b>{item}</b> on… (tap something, or tap the item again to put it away)","Defnyddio <b>{item}</b> ar… (tapia rwbath, neu tapia’r peth eto i’w gadw)",in status(),Keep {item} exactly as written; the game fills it in. Keep the <b> and </b> around the same words.
 "Tap the ground to walk, or tap something to go and look, talk or pick it up. Use the Map to get about.","Tapia’r llawr i gerdded, neu tapia rwbath i fynd i sbïo, siarad neu ei godi. Defnyddia’r Map i fynd o gwmpas.",in status(),
